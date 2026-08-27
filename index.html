@@ -313,9 +313,13 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 .bl-fill{height:100%;border-radius:4px;background:var(--good);transition:width .4s}
 .bl-meta{display:flex;gap:6px;flex-wrap:wrap}
 .bl-meta:empty{display:none}
-.bl-body{display:flex;align-items:center;gap:13px;margin-top:10px}
-.bl-track{flex:none;width:58px;height:86px;filter:drop-shadow(0 4px 6px rgba(23,43,77,.28))}
-.bl-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}
+.bl-body{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.bl-track{width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(23,43,77,.28))}
+.bl-info{min-width:0;display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion: no-preference){
+  .tpax{animation:pbob 1.7s ease-in-out infinite}
+  @keyframes pbob{50%{transform:translateY(-1.6px)}}
+}
 .bl-flight-l{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-flight-l b{font-family:var(--mono);color:var(--ink)}
 .mchip{font-family:var(--mono);font-size:9.5px;border-radius:5px;padding:2px 7px;background:rgba(23,43,77,.07);color:var(--ink2)}
@@ -1419,23 +1423,39 @@ function renderBoard(){
 /* ---------------- mobile belt list (persistent DOM, animated ring tracks) ---------------- */
 const mobileMQ=matchMedia("(max-width:760px)");
 const stChipCls={IDLE:"sched",ALLOC:"expct",LANDED:"land",FLUSH:"land",CLAIM:"belt",READY:"ready",DOWN:"down"};
-const TRACK_PATH="M29,7 H37 A15,15 0 0 1 52,22 V64 A15,15 0 0 1 37,79 H21 A15,15 0 0 1 6,64 V22 A15,15 0 0 1 21,7 Z";
-const TRACK_PTS=[[29,7],[52,30],[44,79],[10,70],[6,24]];
+/* wide horizontal carousel: centreline rect x10,y12 w280,h60 r30 */
+const TRACK_PATH="M150,12 H260 A30,30 0 0 1 260,72 H40 A30,30 0 0 1 40,12 Z";
+const TRACK_PTS=[[150,12],[290,42],[210,72],[80,72],[10,42]];
+function svgPerson(x,y,ci,si,d){
+  return '<g transform="translate('+x+','+y+')"><g class="tpax" style="display:none;animation-delay:'+d+'s">'
+    +'<ellipse cx="0" cy="10.5" rx="4.6" ry="1.5" fill="rgba(23,43,77,.22)"/>'
+    +'<rect x="-2.1" y="4.6" width="1.8" height="5.2" fill="#33415A"/><rect x="0.4" y="4.6" width="1.8" height="5.2" fill="#33415A"/>'
+    +'<rect x="-3.1" y="-2.4" width="6.2" height="8.4" rx="2.7" fill="'+PCOL[ci%PCOL.length]+'"/>'
+    +'<circle cx="0" cy="-5" r="2.6" fill="'+SKIN[si%SKIN.length]+'"/>'
+    +'</g></g>';
+}
 function trackSvg(idx,tone){
   let bags="";
   for(let k=0;k<5;k++){
     bags+='<g class="tbag" style="display:none"'+(RM?' transform="translate('+TRACK_PTS[k][0]+','+TRACK_PTS[k][1]+')"':'')+'>'
-      +'<rect x="-5" y="-3.2" width="10" height="6.4" rx="2" fill="'+(tone||BAGCOLS[k%BAGCOLS.length])+'"/>'
-      +'<rect x="-4" y="-2.8" width="8" height="1.4" fill="rgba(255,255,255,.35)"/>'
-      +(RM?'':'<animateMotion dur="'+(5.2+idx*0.35)+'s" repeatCount="indefinite" begin="'+(-k*1.15)+'s" rotate="auto" path="'+TRACK_PATH+'"/>')
+      +'<rect x="-6" y="-3.8" width="12" height="7.6" rx="2.2" fill="'+(tone||BAGCOLS[(k+idx)%BAGCOLS.length])+'"/>'
+      +'<rect x="-4.8" y="-3.3" width="9.6" height="1.6" fill="rgba(255,255,255,.35)"/>'
+      +(RM?'':'<animateMotion dur="'+(6.5+idx*0.4)+'s" repeatCount="indefinite" begin="'+(-k*1.3)+'s" rotate="auto" path="'+TRACK_PATH+'"/>')
       +'</g>';
   }
-  return '<svg class="bl-track" viewBox="0 0 58 86" aria-hidden="true">'
-    +'<rect x="7" y="9" width="44" height="70" rx="15" fill="none" stroke="#9FB0C8" stroke-width="12"/>'
-    +'<rect x="7" y="7" width="44" height="70" rx="15" fill="none" stroke="#42536F" stroke-width="12"/>'
-    +'<rect x="7" y="7" width="44" height="70" rx="15" fill="none" stroke="#212C42" stroke-width="6.5"/>'
-    +'<rect class="tglow" x="1.5" y="1.5" width="55" height="81" rx="18" fill="none" stroke="#C8D2E2" stroke-width="1.6"/>'
-    +bags+'</svg>';
+  /* cartoon passengers waiting along the front of the belt */
+  let pax="";
+  const px=[40,88,146,200,248,116];
+  for(let k=0;k<6;k++){
+    const x=((px[k]+idx*13)%252)+24;
+    pax+=svgPerson(x,76,idx+k,idx*2+k,(k*0.31)%1.7);
+  }
+  return '<svg class="bl-track" viewBox="0 0 300 94" aria-hidden="true">'
+    +'<rect x="10" y="15" width="280" height="60" rx="30" fill="none" stroke="#9FB0C8" stroke-width="13"/>'
+    +'<rect x="10" y="12" width="280" height="60" rx="30" fill="none" stroke="#42536F" stroke-width="13"/>'
+    +'<rect x="10" y="12" width="280" height="60" rx="30" fill="none" stroke="#212C42" stroke-width="7"/>'
+    +'<rect class="tglow" x="3" y="5" width="294" height="74" rx="37" fill="none" stroke="#C8D2E2" stroke-width="1.8"/>'
+    +bags+pax+'</svg>';
 }
 const blRefs=[];let blBuilt=false;
 function buildBeltList(){
@@ -1463,7 +1483,7 @@ function buildBeltList(){
       u:card.querySelector(".bl-u"),fl:card.querySelector(".bl-flight-l"),
       bar:card.querySelector(".bl-bar"),fill:card.querySelector(".bl-fill"),
       meta:card.querySelector(".bl-meta"),glow:card.querySelector(".tglow"),
-      bags:card.querySelectorAll(".tbag")});
+      bags:card.querySelectorAll(".tbag"),pax:card.querySelectorAll(".tpax")});
   });
   blBuilt=true;
 }
@@ -1487,6 +1507,8 @@ function renderBeltList(){
     }
     const vis=onBelt<=0?0:clamp(Math.ceil(onBelt/10),1,5);
     r.bags.forEach((el,k)=>el.style.display=k<vis?"":"none");
+    const pvis=crowd<=0?0:clamp(Math.round(crowd/3),1,6);
+    r.pax.forEach((el,k)=>el.style.display=k<pvis?"":"none");
     if(st==="DOWN"){
       r.fl.textContent="🔧 Under maintenance — allocation skips this belt";
       r.n.textContent="";r.u.textContent="CLOSED";
@@ -1524,6 +1546,7 @@ function renderBeltList(){
   sr.glow.setAttribute("stroke",scrCount>0.5?"#7C4DD8":"#C8D2E2");
   const svis=scrCount<=0.5?0:clamp(Math.ceil(scrCount/4),1,5);
   sr.bags.forEach((el,k)=>el.style.display=k<svis?"":"none");
+  sr.pax.forEach((el,k)=>el.style.display=(k===0&&scrCount>0.5)?"":"none");   /* security officer */
   sr.meta.innerHTML='<span class="mchip sc">'+stats.scr+' diverted today · tag scan</span>';
 }
 
