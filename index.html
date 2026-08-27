@@ -1,3 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
 <title>BBHS Arrival Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=B612:ital,wght@0,400;0,700&family=B612+Mono:wght@400;700&display=swap">
@@ -112,6 +119,7 @@ header.cmd::after{
 
 /* ============ cards / layout ============ */
 .maingrid{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:15px;align-items:start}
+.leftcol{display:flex;flex-direction:column;gap:15px;min-width:0}
 .card{
   background:linear-gradient(180deg,rgba(20,30,49,.6),rgba(10,16,29,.92));
   border:1px solid var(--hairline);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;
@@ -167,25 +175,25 @@ header.cmd::after{
 .ai-empty b{color:var(--good)}
 
 /* arrivals board */
-.board{max-height:330px;overflow-y:auto}
-table.arr{width:100%;border-collapse:collapse;font-size:12px}
+.board{max-height:330px;overflow-y:auto;overflow-x:auto}
+table.arr{width:100%;border-collapse:collapse;font-size:11.5px}
 table.arr th{
-  position:sticky;top:0;z-index:1;background:#0D1526;text-align:left;font-size:9px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--ink3);font-weight:700;padding:8px 9px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1;background:#0D1526;text-align:left;font-size:8.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink3);font-weight:700;padding:7px 6px;border-bottom:1px solid var(--line);
 }
-table.arr td{padding:7px 9px;border-bottom:1px solid rgba(26,37,64,.6);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
+table.arr td{padding:6px 6px;border-bottom:1px solid rgba(26,37,64,.6);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
 table.arr tbody tr{transition:background .12s}
 table.arr tbody tr:hover{background:rgba(146,178,255,.05)}
 table.arr tr:last-child td{border-bottom:0}
 td.mono,th.num{font-family:var(--mono)}
 .fcode{font-family:var(--mono);font-weight:700}
 .fintl{display:inline-block;margin-left:5px;font-size:8.5px;letter-spacing:.08em;color:var(--scr);border:1px solid rgba(185,147,255,.5);border-radius:4px;padding:0 4px;vertical-align:1px}
-.beltbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:11px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.beltbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:10.5px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .beltbadge.on{background:var(--amber-dim);border-color:rgba(255,182,39,.55);color:var(--amber);box-shadow:0 0 10px rgba(255,182,39,.15)}
 .delta{font-family:var(--mono);font-size:10.5px;border-radius:4px;padding:1px 5px}
 .delta.late{color:var(--warn);background:var(--warn-dim)}
 .delta.early{color:var(--good);background:var(--good-dim)}
-.st{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 8px}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 6px}
 .st i{width:6px;height:6px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 6px currentColor}
 .st.sched{color:var(--ink3);background:var(--raised)}
 .st.expct{color:var(--info);background:var(--info-dim)}
@@ -200,7 +208,7 @@ td.mono,th.num{font-family:var(--mono)}
 .ev:last-child{border-bottom:0}
 .ev .t{font-family:var(--mono);font-size:10.5px;color:var(--ink3);flex:none;width:40px;font-variant-numeric:tabular-nums}
 .ev .tag{flex:none;width:8px;height:8px;border-radius:3px;align-self:center;box-shadow:0 0 8px currentColor}
-.ev p{color:var(--ink2);min-width:0}
+.ev p{color:var(--ink2);min-width:0;overflow-wrap:anywhere}
 .ev p b{color:var(--ink);font-weight:700}
 .ev.k-flush .tag{background:var(--amber);color:var(--amber)} .ev.k-ready .tag{background:var(--warn);color:var(--warn)}
 .ev.k-alloc .tag{background:var(--info);color:var(--info)} .ev.k-scr .tag{background:var(--scr);color:var(--scr)}
@@ -208,7 +216,7 @@ td.mono,th.num{font-family:var(--mono)}
 .ev.k-warn .tag{background:var(--crit);color:var(--crit)} .ev.k-sys .tag{background:var(--ink3);color:transparent}
 
 /* analytics */
-.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:15px}
+.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .chart{width:100%;display:block}
 .chart text{font-family:var(--mono);font-size:9.5px;fill:var(--ink3)}
 .chart .axis{stroke:var(--line);stroke-width:1}
@@ -252,9 +260,54 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
   @keyframes tin{from{transform:translateX(20px);opacity:0}}
 }
 
+/* ============ mobile belt list (replaces canvas on phones) ============ */
+.beltlist{display:none;flex-direction:column;gap:9px;padding:12px 14px 14px}
+.bcard{
+  background:linear-gradient(180deg,rgba(24,35,56,.5),rgba(10,16,29,.85));
+  border:1px solid var(--hairline);border-left:3px solid var(--line);
+  border-radius:12px;padding:10px 13px;
+}
+.bcard[data-st="ALLOC"],.bcard[data-st="LANDED"]{border-left-color:var(--info)}
+.bcard[data-st="FLUSH"]{border-left-color:var(--amber);box-shadow:0 0 18px rgba(255,182,39,.12)}
+.bcard[data-st="CLAIM"]{border-left-color:var(--good)}
+.bcard[data-st="READY"]{border-left-color:var(--warn)}
+.bcard[data-st="SCR"]{border-left-color:var(--scr)}
+.bl-top{display:flex;align-items:center;gap:9px;min-width:0}
+.bl-id{font-family:var(--mono);font-weight:700;font-size:15px;flex:none}
+.bl-id small{font-size:8.5px;color:var(--ink3);font-weight:400;letter-spacing:.08em;margin-left:4px}
+.bl-flight{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bl-flight b{font-family:var(--mono);color:var(--ink)}
+.bl-count{margin-left:auto;flex:none;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bl-count .n{font-size:19px;font-weight:700;line-height:1}
+.bl-count .u{font-size:8.5px;color:var(--ink3);letter-spacing:.08em}
+.bl-bar{height:5px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden}
+.bl-fill{height:100%;border-radius:4px;background:var(--good);transition:width .4s}
+.bl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bl-meta:empty{display:none}
+.mchip{font-family:var(--mono);font-size:9.5px;border-radius:5px;padding:2px 7px;background:rgba(255,255,255,.06);color:var(--ink2)}
+.mchip.am{color:var(--amber);background:var(--amber-dim)}
+.mchip.sc{color:var(--scr);background:var(--scr-dim)}
+.mchip.in{color:var(--info);background:var(--info-dim)}
+.mchip.wn{color:var(--warn);background:var(--warn-dim)}
+
+/* mobile arrivals list (replaces table on phones) */
+.arrlist{display:none;flex-direction:column}
+.arow{display:flex;align-items:center;gap:11px;padding:9px 15px;border-bottom:1px solid rgba(26,37,64,.6)}
+.arow:last-child{border-bottom:0}
+.arow .a-time{font-family:var(--mono);font-size:12.5px;font-weight:700;width:46px;flex:none;font-variant-numeric:tabular-nums}
+.arow .a-time small{display:block;font-size:9px;font-weight:400}
+.arow .a-main{min-width:0;flex:1}
+.arow .a-l1{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .a-l1 .from{color:var(--ink3);font-size:11px}
+.arow .a-l2{display:flex;align-items:center;gap:6px;margin-top:3px}
+.arow .a-l2 .bags{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+
 /* ============ responsive ============ */
 @media (max-width:1180px){
-  .maingrid,.botgrid{grid-template-columns:1fr}
+  .botgrid{grid-template-columns:1fr}
+  .maingrid{display:flex;flex-direction:column}
+  .leftcol{display:contents}
+  .hallcard{order:1}.rail{order:2}.analytics{order:3}
   .analytics{grid-template-columns:1fr}
 }
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
@@ -265,15 +318,49 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
   .cmd-in{gap:12px;padding:10px 14px}
   .wrap{padding:0 12px 44px}
 }
+@media (max-width:760px){
+  body{overflow-x:hidden}
+  .hallwrap,.hall-legend,.swipehint{display:none}
+  .beltlist{display:flex}
+  .card-h .hint{display:none}
+}
 @media (max-width:640px){
-  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
-  .kpi .val{font-size:23px}
-  .airport{display:none}
-  .livebadge{display:none}
-  .brand h1{font-size:14px}
+  /* header: two tidy rows */
+  .cmd-in{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:10px 12px}
+  .cmd-spacer,.airport,.livebadge,.clockdate{display:none}
+  .brand h1{font-size:13.5px}
+  .brand .sub{letter-spacing:.14em;font-size:9px}
+  .logomark{width:34px;height:34px;border-radius:9px}
+  .clockbox{align-self:center}
+  .clock{font-size:19px}
+  .speedctl{grid-column:1 / -1;justify-content:center}
+  .speedctl button{flex:1;padding:7px 0;text-align:center}
+  /* KPIs: swipeable strip */
+  .kpis{display:flex;overflow-x:auto;gap:10px;margin:14px 0 12px;padding-bottom:6px;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .kpis::-webkit-scrollbar{display:none}
+  .kpi{min-width:45%;flex:0 0 auto;scroll-snap-align:start;padding:12px 13px 11px}
+  .kpi .val{font-size:22px}
+  .kpi .sub{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* arrivals: card list instead of table */
+  .board table.arr{display:none}
+  .arrlist{display:flex}
+  .board{max-height:350px}
+  .card-h{padding:11px 14px}
+  .card-b{padding:12px 14px}
+  .ev{padding:7px 13px}
   .setrow{grid-template-columns:1fr}
   #toasts{left:12px;right:12px;max-width:none}
-  .clockdate{display:none}
+  .maingrid,.rail,.analytics{gap:12px}
+  .pitch{gap:8px 18px}
+}
+@media (max-width:420px){
+  .brand h1{font-size:12.5px;letter-spacing:.03em}
+  .brand .sub{font-size:8.5px}
+  .clock{font-size:16.5px}
+  .bl-count .n{font-size:17px}
+  .bl-top{gap:7px}
+  .arow{gap:9px;padding:9px 12px}
 }
 </style>
 
@@ -319,10 +406,12 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 
   <!-- main -->
   <div class="maingrid">
-    <section class="card" aria-label="Live arrival hall">
+    <div class="leftcol">
+    <section class="card hallcard" aria-label="Live arrival hall">
       <div class="card-h"><h2>Arrival hall — live</h2><span class="hint" id="hallHint">Hover or tap a belt · belts release at &lt;<span id="thrEcho">6</span> bags</span></div>
       <div class="hallwrap"><canvas id="hall" width="1240" height="610" aria-label="Live map of eight claim belts and screening lane"></canvas></div>
       <div class="swipehint">← swipe the hall to pan →</div>
+      <div class="beltlist" id="beltlist" aria-label="Belt status list"></div>
       <div class="hall-legend">
         <span class="lg"><i style="background:var(--info);color:var(--info)"></i>Allocated</span>
         <span class="lg"><i style="background:var(--amber);color:var(--amber)"></i>Flushing (&lt;10 s / cart)</span>
@@ -332,6 +421,17 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
         <span class="lgnote">B8 is farthest from entry — first to land, farthest belt: flows never cross</span>
       </div>
     </section>
+
+    <!-- analytics -->
+    <section class="analytics" aria-label="Analytics">
+      <div class="card"><div class="card-h"><h2>Bags per hour</h2><span class="hint">today · live</span></div>
+        <div class="card-b" id="chBph"></div></div>
+      <div class="card"><div class="card-h"><h2>Belt utilisation</h2><span class="hint">occupied time since 05:00</span></div>
+        <div class="card-b" id="chUtil"></div></div>
+      <div class="card"><div class="card-h"><h2>First-bag delivery</h2><span class="hint">last flights · target 10 min</span></div>
+        <div class="card-b" id="chFirst"></div></div>
+    </section>
+    </div>
 
     <div class="rail">
       <section class="card" aria-label="AI belt advisor">
@@ -349,7 +449,8 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
         <div class="board"><table class="arr">
           <thead><tr><th class="num">ETA</th><th>Flight</th><th>From</th><th>Belt</th><th class="num">Bags</th><th>Status</th></tr></thead>
           <tbody id="arrBody"></tbody>
-        </table></div>
+        </table>
+        <div class="arrlist" id="arrList"></div></div>
       </section>
 
       <section class="card" aria-label="Operations feed">
@@ -358,16 +459,6 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
       </section>
     </div>
   </div>
-
-  <!-- analytics -->
-  <section class="analytics" aria-label="Analytics">
-    <div class="card"><div class="card-h"><h2>Bags per hour</h2><span class="hint">today · live</span></div>
-      <div class="card-b" id="chBph"></div></div>
-    <div class="card"><div class="card-h"><h2>Belt utilisation</h2><span class="hint">occupied time since 05:00</span></div>
-      <div class="card-b" id="chUtil"></div></div>
-    <div class="card"><div class="card-h"><h2>First-bag delivery</h2><span class="hint">last flights · target 10 min</span></div>
-      <div class="card-b" id="chFirst"></div></div>
-  </section>
 
   <!-- settings -->
   <div class="botgrid">
@@ -724,8 +815,8 @@ const bg=document.createElement("canvas");bg.width=W*DPR;bg.height=H*DPR;
   const rg=b.createLinearGradient(0,0,W,0);
   rg.addColorStop(0,"rgba(255,182,39,0)");rg.addColorStop(.5,"rgba(255,182,39,.5)");rg.addColorStop(1,"rgba(255,182,39,0)");
   b.strokeStyle=rg;b.lineWidth=1.5;b.stroke();
-  b.font="700 9.5px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
-  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,29);
+  b.font="700 8px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
+  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,41.5);
   /* screening zone tint + divider */
   b.fillStyle="rgba(185,147,255,.045)";rrOn(b,1080,58,148,470,10);b.fill();
   b.setLineDash([5,6]);b.strokeStyle="rgba(146,178,255,.18)";b.lineWidth=1;
@@ -980,11 +1071,11 @@ function renderKpis(){
 }
 function stChip(f){
   if(f.state==="SCHED")return'<span class="st sched"><i></i>Sched</span>';
-  if(f.state==="ALLOC")return'<span class="st expct"><i></i>Expected</span>';
+  if(f.state==="ALLOC")return'<span class="st expct"><i></i>Due</span>';
   if(f.state==="LANDED")return'<span class="st land"><i></i>Landed</span>';
-  if(f.state==="FLUSH")return'<span class="st land"><i></i>Flushing</span>';
+  if(f.state==="FLUSH")return'<span class="st land"><i></i>Flush</span>';
   if(f.state==="CLAIM")return f.readyFired?'<span class="st ready"><i></i>Release</span>':'<span class="st belt"><i></i>At belt</span>';
-  return'<span class="st done"><i></i>Complete</span>';
+  return'<span class="st done"><i></i>Done</span>';
 }
 function renderBoard(){
   const rows=flights.slice().sort((a,b)=>eta(a)-eta(b));
@@ -996,6 +1087,51 @@ function renderBoard(){
       +'<td>'+(f.belt?('<span class="beltbadge'+((f.state!=="DONE"&&f.state!=="SCHED")?' on':'')+'">B'+f.belt+'</span>'):'<span style="color:var(--ink3)">—</span>')+'</td>'
       +'<td class="mono">'+f.bags+'</td><td>'+stChip(f)+'</td></tr>';
   }).join("");
+  $("arrList").innerHTML=rows.map(f=>{
+    const d=f.delay?('<span class="delta '+(f.delay>0?'late':'early')+'">'+(f.delay>0?'+':'−')+Math.abs(f.delay)+'′</span>'):'';
+    return'<div class="arow"><div class="a-time">'+fmt(eta(f))+(f.delay?'<small>'+d+'</small>':'')+'</div>'
+      +'<div class="a-main"><div class="a-l1"><span class="fcode">'+f.code+'</span>'+(f.intl?'<span class="fintl">INTL</span>':'')
+      +' <span class="from">· '+f.origin+' · '+f.bags+' bags</span></div>'
+      +'<div class="a-l2">'+stChip(f)
+      +(f.belt?('<span class="beltbadge'+((f.state!=="DONE"&&f.state!=="SCHED")?' on':'')+'">B'+f.belt+'</span>'):'')
+      +'</div></div></div>';
+  }).join("");
+}
+
+/* ---------------- mobile belt list ---------------- */
+const mobileMQ=matchMedia("(max-width:760px)");
+const stChipCls={IDLE:"sched",ALLOC:"expct",LANDED:"land",FLUSH:"land",CLAIM:"belt",READY:"ready"};
+function renderBeltList(){
+  if(!mobileMQ.matches)return;
+  let h="";
+  for(const b of belts){
+    const st=beltState(b),f=b.flights[0],f2=b.flights[1];
+    h+='<div class="bcard" data-st="'+st+'"><div class="bl-top">'
+      +'<span class="bl-id">B'+b.id+(b.id===1?'<small>NEAREST</small>':b.id===8?'<small>FARTHEST</small>':'')+'</span>'
+      +'<span class="st '+stChipCls[st]+'"><i></i>'+stateLbl[st]+'</span>';
+    if(!f){h+='<span class="bl-count"><span class="u">FREE</span></span></div></div>';continue;}
+    const rem=Math.max(0,f.bags-f.claimed);
+    h+='<span class="bl-flight"><b>'+f.code+'</b> · '+f.origin+(f.intl?' · INTL':'')+'</span>'
+      +'<span class="bl-count">'+((st==="ALLOC"||st==="LANDED")
+        ?'<span class="n" style="font-size:13px">'+fmt(eta(f))+'</span><span class="u">'+(st==="ALLOC"?"ETA":"AT STAND")+'</span>'
+        :'<span class="n">'+rem+'</span><span class="u">BAGS LEFT</span>')+'</span></div>';
+    if(st==="FLUSH"||st==="CLAIM"||st==="READY"){
+      const pct=Math.round(100*f.claimed/f.bags);
+      h+='<div class="bl-bar"><div class="bl-fill" style="width:'+pct+'%;background:'+stateCol[st]+'"></div></div>';
+    }
+    h+='<div class="bl-meta">'
+      +(st==="FLUSH"?'<span class="mchip am">CART '+Math.min(f.cartsDone+1,f.carts)+'/'+f.carts+' · &lt;10s</span>':'')
+      +(f.scrSent>0?'<span class="mchip sc">⛨ '+f.scrSent+' → screening</span>':'')
+      +(st==="READY"?'<span class="mchip wn">attendants notified</span>':'')
+      +(f2?'<span class="mchip in">NEXT '+f2.code+' · '+fmt(eta(f2))+'</span>':'')
+      +'</div></div>';
+  }
+  h+='<div class="bcard" data-st="SCR"><div class="bl-top">'
+    +'<span class="bl-id" style="color:var(--scr)">⛨ SCREEN</span>'
+    +'<span class="st" style="color:var(--scr);background:var(--scr-dim)"><i></i>Secondary</span>'
+    +'<span class="bl-count"><span class="n">'+Math.round(scrCount)+'</span><span class="u">IN QUEUE</span></span></div>'
+    +'<div class="bl-meta"><span class="mchip sc">'+stats.scr+' diverted today · tag scan</span></div></div>';
+  $("beltlist").innerHTML=h;
 }
 
 /* ---------------- charts (hand-built SVG) ---------------- */
@@ -1108,7 +1244,7 @@ $("scrSlide").onchange=()=>ev("sys","Screening divert rate set to <b>"+Math.roun
   ffDone=true;
   ev("sys","<b>Arrival Command online</b> — supervising 8 belts + screening lane, AMD arrivals");
 })();
-syncBags();renderKpis();renderBoard();chartBph();chartUtil();chartFirst();refreshAiEmpty();
+syncBags();renderKpis();renderBoard();renderBeltList();chartBph();chartUtil();chartFirst();refreshAiEmpty();
 
 let acc=0;
 function loop(ts){
@@ -1119,11 +1255,14 @@ function loop(ts){
     update();
   }
   syncBags();
-  draw(dtReal);
+  if(cv.clientWidth>0)draw(dtReal);          // canvas hidden on phones — skip for battery
   $("clock").textContent=fmtS(simTime);
   acc+=dtReal;
-  if(acc>0.5){acc=0;renderKpis();renderBoard();chartBph();chartUtil();chartFirst();}
+  if(acc>0.5){acc=0;renderKpis();renderBoard();renderBeltList();chartBph();chartUtil();chartFirst();}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 </script>
+
+</body>
+</html>

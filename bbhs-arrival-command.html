@@ -1,3 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
 <title>BBHS Arrival Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=B612:ital,wght@0,400;0,700&family=B612+Mono:wght@400;700&display=swap">
@@ -112,6 +119,7 @@ header.cmd::after{
 
 /* ============ cards / layout ============ */
 .maingrid{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:15px;align-items:start}
+.leftcol{display:flex;flex-direction:column;gap:15px;min-width:0}
 .card{
   background:linear-gradient(180deg,rgba(20,30,49,.6),rgba(10,16,29,.92));
   border:1px solid var(--hairline);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;
@@ -167,25 +175,25 @@ header.cmd::after{
 .ai-empty b{color:var(--good)}
 
 /* arrivals board */
-.board{max-height:330px;overflow-y:auto}
-table.arr{width:100%;border-collapse:collapse;font-size:12px}
+.board{max-height:330px;overflow-y:auto;overflow-x:auto}
+table.arr{width:100%;border-collapse:collapse;font-size:11.5px}
 table.arr th{
-  position:sticky;top:0;z-index:1;background:#0D1526;text-align:left;font-size:9px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--ink3);font-weight:700;padding:8px 9px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1;background:#0D1526;text-align:left;font-size:8.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink3);font-weight:700;padding:7px 6px;border-bottom:1px solid var(--line);
 }
-table.arr td{padding:7px 9px;border-bottom:1px solid rgba(26,37,64,.6);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
+table.arr td{padding:6px 6px;border-bottom:1px solid rgba(26,37,64,.6);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
 table.arr tbody tr{transition:background .12s}
 table.arr tbody tr:hover{background:rgba(146,178,255,.05)}
 table.arr tr:last-child td{border-bottom:0}
 td.mono,th.num{font-family:var(--mono)}
 .fcode{font-family:var(--mono);font-weight:700}
 .fintl{display:inline-block;margin-left:5px;font-size:8.5px;letter-spacing:.08em;color:var(--scr);border:1px solid rgba(185,147,255,.5);border-radius:4px;padding:0 4px;vertical-align:1px}
-.beltbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:11px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.beltbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:10.5px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .beltbadge.on{background:var(--amber-dim);border-color:rgba(255,182,39,.55);color:var(--amber);box-shadow:0 0 10px rgba(255,182,39,.15)}
 .delta{font-family:var(--mono);font-size:10.5px;border-radius:4px;padding:1px 5px}
 .delta.late{color:var(--warn);background:var(--warn-dim)}
 .delta.early{color:var(--good);background:var(--good-dim)}
-.st{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 8px}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 6px}
 .st i{width:6px;height:6px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 6px currentColor}
 .st.sched{color:var(--ink3);background:var(--raised)}
 .st.expct{color:var(--info);background:var(--info-dim)}
@@ -200,7 +208,7 @@ td.mono,th.num{font-family:var(--mono)}
 .ev:last-child{border-bottom:0}
 .ev .t{font-family:var(--mono);font-size:10.5px;color:var(--ink3);flex:none;width:40px;font-variant-numeric:tabular-nums}
 .ev .tag{flex:none;width:8px;height:8px;border-radius:3px;align-self:center;box-shadow:0 0 8px currentColor}
-.ev p{color:var(--ink2);min-width:0}
+.ev p{color:var(--ink2);min-width:0;overflow-wrap:anywhere}
 .ev p b{color:var(--ink);font-weight:700}
 .ev.k-flush .tag{background:var(--amber);color:var(--amber)} .ev.k-ready .tag{background:var(--warn);color:var(--warn)}
 .ev.k-alloc .tag{background:var(--info);color:var(--info)} .ev.k-scr .tag{background:var(--scr);color:var(--scr)}
@@ -208,7 +216,7 @@ td.mono,th.num{font-family:var(--mono)}
 .ev.k-warn .tag{background:var(--crit);color:var(--crit)} .ev.k-sys .tag{background:var(--ink3);color:transparent}
 
 /* analytics */
-.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:15px}
+.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .chart{width:100%;display:block}
 .chart text{font-family:var(--mono);font-size:9.5px;fill:var(--ink3)}
 .chart .axis{stroke:var(--line);stroke-width:1}
@@ -296,7 +304,10 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 
 /* ============ responsive ============ */
 @media (max-width:1180px){
-  .maingrid,.botgrid{grid-template-columns:1fr}
+  .botgrid{grid-template-columns:1fr}
+  .maingrid{display:flex;flex-direction:column}
+  .leftcol{display:contents}
+  .hallcard{order:1}.rail{order:2}.analytics{order:3}
   .analytics{grid-template-columns:1fr}
 }
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
@@ -308,6 +319,7 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
   .wrap{padding:0 12px 44px}
 }
 @media (max-width:760px){
+  body{overflow-x:hidden}
   .hallwrap,.hall-legend,.swipehint{display:none}
   .beltlist{display:flex}
   .card-h .hint{display:none}
@@ -341,6 +353,14 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
   #toasts{left:12px;right:12px;max-width:none}
   .maingrid,.rail,.analytics{gap:12px}
   .pitch{gap:8px 18px}
+}
+@media (max-width:420px){
+  .brand h1{font-size:12.5px;letter-spacing:.03em}
+  .brand .sub{font-size:8.5px}
+  .clock{font-size:16.5px}
+  .bl-count .n{font-size:17px}
+  .bl-top{gap:7px}
+  .arow{gap:9px;padding:9px 12px}
 }
 </style>
 
@@ -386,7 +406,8 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 
   <!-- main -->
   <div class="maingrid">
-    <section class="card" aria-label="Live arrival hall">
+    <div class="leftcol">
+    <section class="card hallcard" aria-label="Live arrival hall">
       <div class="card-h"><h2>Arrival hall — live</h2><span class="hint" id="hallHint">Hover or tap a belt · belts release at &lt;<span id="thrEcho">6</span> bags</span></div>
       <div class="hallwrap"><canvas id="hall" width="1240" height="610" aria-label="Live map of eight claim belts and screening lane"></canvas></div>
       <div class="swipehint">← swipe the hall to pan →</div>
@@ -400,6 +421,17 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
         <span class="lgnote">B8 is farthest from entry — first to land, farthest belt: flows never cross</span>
       </div>
     </section>
+
+    <!-- analytics -->
+    <section class="analytics" aria-label="Analytics">
+      <div class="card"><div class="card-h"><h2>Bags per hour</h2><span class="hint">today · live</span></div>
+        <div class="card-b" id="chBph"></div></div>
+      <div class="card"><div class="card-h"><h2>Belt utilisation</h2><span class="hint">occupied time since 05:00</span></div>
+        <div class="card-b" id="chUtil"></div></div>
+      <div class="card"><div class="card-h"><h2>First-bag delivery</h2><span class="hint">last flights · target 10 min</span></div>
+        <div class="card-b" id="chFirst"></div></div>
+    </section>
+    </div>
 
     <div class="rail">
       <section class="card" aria-label="AI belt advisor">
@@ -427,16 +459,6 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
       </section>
     </div>
   </div>
-
-  <!-- analytics -->
-  <section class="analytics" aria-label="Analytics">
-    <div class="card"><div class="card-h"><h2>Bags per hour</h2><span class="hint">today · live</span></div>
-      <div class="card-b" id="chBph"></div></div>
-    <div class="card"><div class="card-h"><h2>Belt utilisation</h2><span class="hint">occupied time since 05:00</span></div>
-      <div class="card-b" id="chUtil"></div></div>
-    <div class="card"><div class="card-h"><h2>First-bag delivery</h2><span class="hint">last flights · target 10 min</span></div>
-      <div class="card-b" id="chFirst"></div></div>
-  </section>
 
   <!-- settings -->
   <div class="botgrid">
@@ -793,8 +815,8 @@ const bg=document.createElement("canvas");bg.width=W*DPR;bg.height=H*DPR;
   const rg=b.createLinearGradient(0,0,W,0);
   rg.addColorStop(0,"rgba(255,182,39,0)");rg.addColorStop(.5,"rgba(255,182,39,.5)");rg.addColorStop(1,"rgba(255,182,39,0)");
   b.strokeStyle=rg;b.lineWidth=1.5;b.stroke();
-  b.font="700 9.5px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
-  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,29);
+  b.font="700 8px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
+  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,41.5);
   /* screening zone tint + divider */
   b.fillStyle="rgba(185,147,255,.045)";rrOn(b,1080,58,148,470,10);b.fill();
   b.setLineDash([5,6]);b.strokeStyle="rgba(146,178,255,.18)";b.lineWidth=1;
@@ -1049,11 +1071,11 @@ function renderKpis(){
 }
 function stChip(f){
   if(f.state==="SCHED")return'<span class="st sched"><i></i>Sched</span>';
-  if(f.state==="ALLOC")return'<span class="st expct"><i></i>Expected</span>';
+  if(f.state==="ALLOC")return'<span class="st expct"><i></i>Due</span>';
   if(f.state==="LANDED")return'<span class="st land"><i></i>Landed</span>';
-  if(f.state==="FLUSH")return'<span class="st land"><i></i>Flushing</span>';
+  if(f.state==="FLUSH")return'<span class="st land"><i></i>Flush</span>';
   if(f.state==="CLAIM")return f.readyFired?'<span class="st ready"><i></i>Release</span>':'<span class="st belt"><i></i>At belt</span>';
-  return'<span class="st done"><i></i>Complete</span>';
+  return'<span class="st done"><i></i>Done</span>';
 }
 function renderBoard(){
   const rows=flights.slice().sort((a,b)=>eta(a)-eta(b));
@@ -1241,3 +1263,6 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
+
+</body>
+</html>
