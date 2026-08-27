@@ -89,6 +89,7 @@ header.cmd::after{
 .speedctl button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
 .livebadge{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:6px 13px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
 .livedot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.livebadge.sim .livedot{background:var(--amber);box-shadow:0 0 10px var(--amber)}
 @media (prefers-reduced-motion: no-preference){
   .livedot{animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.3}}
@@ -278,12 +279,17 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 .bl-flight{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bl-flight b{font-family:var(--mono);color:var(--ink)}
 .bl-count{margin-left:auto;flex:none;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.bl-count .n{font-size:19px;font-weight:700;line-height:1}
-.bl-count .u{font-size:8.5px;color:var(--ink3);letter-spacing:.08em}
-.bl-bar{height:5px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden}
+.bl-count .n{display:block;font-size:19px;font-weight:700;line-height:1}
+.bl-count .u{display:block;font-size:8.5px;color:var(--ink3);letter-spacing:.08em;margin-top:2px}
+.bl-bar{height:5px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
 .bl-fill{height:100%;border-radius:4px;background:var(--good);transition:width .4s}
-.bl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bl-meta{display:flex;gap:6px;flex-wrap:wrap}
 .bl-meta:empty{display:none}
+.bl-body{display:flex;align-items:center;gap:13px;margin-top:10px}
+.bl-track{flex:none;width:58px;height:86px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.bl-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}
+.bl-flight-l{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-flight-l b{font-family:var(--mono);color:var(--ink)}
 .mchip{font-family:var(--mono);font-size:9.5px;border-radius:5px;padding:2px 7px;background:rgba(255,255,255,.06);color:var(--ink2)}
 .mchip.am{color:var(--amber);background:var(--amber-dim)}
 .mchip.sc{color:var(--scr);background:var(--scr-dim)}
@@ -327,7 +333,8 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
 @media (max-width:640px){
   /* header: two tidy rows */
   .cmd-in{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:10px 12px}
-  .cmd-spacer,.airport,.livebadge,.clockdate{display:none}
+  .cmd-spacer,.airport,.clockdate{display:none}
+  .livebadge{grid-column:1 / -1;justify-content:center;padding:4px 10px}
   .brand h1{font-size:13.5px}
   .brand .sub{letter-spacing:.14em;font-size:9px}
   .logomark{width:34px;height:34px;border-radius:9px}
@@ -379,7 +386,7 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
     <div class="a2">Arrivals hall · 8 claim belts + screening lane · combined T1/T2 view</div>
   </div>
   <div class="cmd-spacer"></div>
-  <div class="livebadge"><span class="livedot"></span>Simulated live demo</div>
+  <div class="livebadge sim" id="liveBadge"><span class="livedot"></span><span id="liveTxt">Connecting live data…</span></div>
   <div class="speedctl" role="group" aria-label="Simulation speed">
     <button id="sp0" aria-pressed="false" title="Pause">⏸</button>
     <button id="sp1" aria-pressed="false" title="12× time">12×</button>
@@ -490,7 +497,7 @@ input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3p
     <span><b>&lt;10 s</b>full-cart flush</span>
     <span><b>60%</b>smaller arrival footprint</span>
     <span><b>2×</b>faster turnarounds</span>
-    <span class="who">BBHS · Intelligent Baggage Handling Solutions · Copenhagen — demo with simulated AMD flight data</span>
+    <span class="who" id="whoNote">BBHS · Intelligent Baggage Handling Solutions · Copenhagen — demo with simulated AMD flight data</span>
   </footer>
 </main>
 
@@ -800,38 +807,56 @@ const rr=(x,y,w,h,r)=>rrOn(ctx,x,y,w,h,r);
 const bg=document.createElement("canvas");bg.width=W*DPR;bg.height=H*DPR;
 {
   const b=bg.getContext("2d");b.setTransform(DPR,0,0,DPR,0,0);
+  /* polished terminal floor */
   const floor=b.createLinearGradient(0,0,0,H);
-  floor.addColorStop(0,"#0B1322");floor.addColorStop(.55,"#080E1B");floor.addColorStop(1,"#070C16");
+  floor.addColorStop(0,"#151D30");floor.addColorStop(.5,"#0F1626");floor.addColorStop(1,"#0A101C");
   rrOn(b,0,0,W,H,12);b.fillStyle=floor;b.fill();
-  /* dot grid */
-  b.fillStyle="rgba(146,178,255,.05)";
-  for(let x=22;x<W;x+=26)for(let y=60;y<526;y+=26){b.fillRect(x,y,1.4,1.4);}
+  /* big floor tiles + fine joints */
+  b.strokeStyle="rgba(146,178,255,.06)";b.lineWidth=1;
+  for(let x=14;x<=W-14;x+=112){b.beginPath();b.moveTo(x,58);b.lineTo(x,524);b.stroke();}
+  for(let y=94;y<524;y+=72){b.beginPath();b.moveTo(14,y);b.lineTo(W-14,y);b.stroke();}
+  b.strokeStyle="rgba(146,178,255,.025)";
+  for(let x=70;x<=W-14;x+=112){b.beginPath();b.moveTo(x,58);b.lineTo(x,524);b.stroke();}
+  /* ceiling-light sheen on the polish */
+  const sh=b.createRadialGradient(W/2,240,60,W/2,240,640);
+  sh.addColorStop(0,"rgba(180,200,255,.05)");sh.addColorStop(1,"rgba(180,200,255,0)");
+  b.fillStyle=sh;b.fillRect(14,58,W-28,466);
+  /* light pools under each carousel */
+  for(let i=1;i<=8;i++){
+    const cx=26+(i-1)*128+56;
+    const g=b.createRadialGradient(cx,480,8,cx,480,84);
+    g.addColorStop(0,"rgba(150,180,255,.07)");g.addColorStop(1,"rgba(150,180,255,0)");
+    b.fillStyle=g;b.beginPath();b.ellipse(cx,480,84,30,0,0,7);b.fill();
+  }
   /* cart-dock rail */
   const rail=b.createLinearGradient(0,10,0,48);
-  rail.addColorStop(0,"#16223A");rail.addColorStop(1,"#101A2D");
+  rail.addColorStop(0,"#1A2946");rail.addColorStop(1,"#101A2D");
   rrOn(b,14,10,W-28,38,9);b.fillStyle=rail;b.fill();
   b.strokeStyle="rgba(146,178,255,.12)";b.lineWidth=1;rrOn(b,14,10,W-28,38,9);b.stroke();
-  b.beginPath();b.moveTo(15,49);b.lineTo(W-15,49);
-  const rg=b.createLinearGradient(0,0,W,0);
-  rg.addColorStop(0,"rgba(255,182,39,0)");rg.addColorStop(.5,"rgba(255,182,39,.5)");rg.addColorStop(1,"rgba(255,182,39,0)");
-  b.strokeStyle=rg;b.lineWidth=1.5;b.stroke();
-  b.font="700 8px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
-  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,41.5);
+  /* hazard stripe on dock edge — airport apron vibe */
+  b.save();rrOn(b,20,42,W-40,6,2);b.clip();
+  for(let x=8;x<W;x+=18){
+    b.fillStyle="rgba(255,182,39,.45)";
+    b.beginPath();b.moveTo(x,48);b.lineTo(x+7,42);b.lineTo(x+13,42);b.lineTo(x+6,48);b.closePath();b.fill();
+  }
+  b.restore();
+  b.font="700 8px 'B612 Mono',monospace";b.fillStyle="#8FA2C4";b.textAlign="right";b.textBaseline="middle";
+  b.fillText("BBHS ARRIVAL STATION · CART DOCK",1204,29);b.textAlign="left";
   /* screening zone tint + divider */
-  b.fillStyle="rgba(185,147,255,.045)";rrOn(b,1080,58,148,470,10);b.fill();
+  b.fillStyle="rgba(185,147,255,.05)";rrOn(b,1080,58,148,470,10);b.fill();
   b.setLineDash([5,6]);b.strokeStyle="rgba(146,178,255,.18)";b.lineWidth=1;
   b.beginPath();b.moveTo(1072,58);b.lineTo(1072,570);b.stroke();b.setLineDash([]);
-  /* walkway */
+  /* passenger walkway (travelator) */
   const wk=b.createLinearGradient(0,528,0,572);
-  wk.addColorStop(0,"#131E33");wk.addColorStop(1,"#0D1526");
+  wk.addColorStop(0,"#141F36");wk.addColorStop(1,"#0D1526");
   rrOn(b,14,528,W-28,44,9);b.fillStyle=wk;b.fill();
   b.strokeStyle="rgba(146,178,255,.1)";b.lineWidth=1;rrOn(b,14,528,W-28,44,9);b.stroke();
-  b.font="700 9.5px 'B612 Mono',monospace";b.fillStyle="#FFB627";b.textAlign="left";
-  b.fillText("ENTRY",26,550);
-  b.font="9px 'B612 Mono',monospace";b.fillStyle="#5F7192";
-  b.fillText("PASSENGER WALKWAY — FROM IMMIGRATION",84,550);
-  b.font="8.5px 'B612 Mono',monospace";
-  b.fillText("EARLIEST ARRIVALS WALK FARTHEST →",760,566);
+  b.fillStyle="rgba(255,182,39,.14)";b.fillRect(20,530.5,W-40,1.6);b.fillRect(20,568,W-40,1.6);
+  b.font="700 9px 'B612 Mono',monospace";b.fillStyle="#FFB627";
+  b.fillText("ENTRY →",24,537.5);
+  b.font="8px 'B612 Mono',monospace";b.fillStyle="#5F7192";
+  b.fillText("PASSENGER WALKWAY — FROM IMMIGRATION",96,537.5);
+  b.textAlign="right";b.fillText("EARLIEST ARRIVALS WALK FARTHEST →",W-26,537.5);b.textAlign="left";
   /* vignette */
   const vg=b.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.02);
   vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.4)");
@@ -876,11 +901,31 @@ function pill(x,y,txt,fg,bgc,size){
 }
 function drawBag(p,color){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
-  ctx.fillStyle="rgba(0,0,0,.35)";rr(-5,-2.2,10,6.4,2);ctx.fill();     // soft shadow
-  ctx.fillStyle=color;rr(-5,-3.2,10,6.4,2);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-4,-3,8,1.3);      // top highlight
+  ctx.fillStyle="rgba(0,0,0,.4)";rr(-5.5,-1.8,11,7,2);ctx.fill();       // soft shadow
+  ctx.fillStyle=color;rr(-5.5,-3.6,11,7,2);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.22)";ctx.fillRect(-5.5,2,11,1.4);          // side depth
+  ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(-4.4,-3.3,8.8,1.5);// top highlight
   ctx.restore();
 }
+/* ---- cartoon passengers ---- */
+const PCOL=["#E2574C","#4C9BE2","#53C08A","#E2B34C","#B77BE0","#E28ABF","#6FD3C7","#C9CDD6"];
+const SKIN=["#F2C9A4","#D9A06B","#B37547","#8C5A32"];
+function drawPerson(x,y,ci,si,ph,withCase,scale){
+  const s=scale||1;
+  const bob=RM?0:Math.sin(frameT*2.2+ph*6.28)*0.9;
+  ctx.save();ctx.translate(x,y+bob*0.5);ctx.scale(s,s);
+  ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,15,6.5,2,0,0,7);ctx.fill();
+  ctx.fillStyle="#232B3E";ctx.fillRect(-2.8,7,2.3,7);ctx.fillRect(0.6,7,2.3,7);
+  ctx.fillStyle=PCOL[ci%PCOL.length];rr(-4.2,-3,8.4,11.5,3.6);ctx.fill();
+  ctx.fillStyle=SKIN[si%SKIN.length];ctx.beginPath();ctx.arc(0,-6.6,3.5,0,7);ctx.fill();
+  if(withCase){
+    ctx.strokeStyle="#3A465E";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(6.4,7);ctx.lineTo(6.4,1.5);ctx.stroke();
+    ctx.fillStyle=PCOL[(ci+3)%PCOL.length];rr(3.6,6,5.6,8.6,1.4);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(4.2,7,4.4,1.2);
+  }
+  ctx.restore();
+}
+const walkers=Array.from({length:6},()=>({off:rng(),sp:16+rng()*22,ci:Math.floor(rng()*8),si:Math.floor(rng()*4),ph:rng()}));
 let frameT=0;
 function draw(dtReal){
   frameT+=dtReal;
@@ -895,12 +940,23 @@ function draw(dtReal){
     const st=beltState(b),col=stateCol[st];
     const f=b.flights[0]||null,f2=b.flights[1]||null;
 
-    /* dock slot */
+    /* BBHS cart at dock */
     const docked=st==="FLUSH"||st==="LANDED";
-    if(docked){ctx.shadowColor=C["amber"];ctx.shadowBlur=st==="FLUSH"?14:6;}
-    ctx.fillStyle=docked?C["amber"]:"#1C2841";
-    rr(cx-16,18,32,14,4);ctx.fill();ctx.shadowBlur=0;
-    if(docked){ctx.fillStyle="#221A05";ctx.font="700 8px 'B612 Mono',monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("CART",cx,25.5);}
+    ctx.fillStyle="#1A2540";rr(cx-18,33,36,4,2);ctx.fill();
+    if(docked){
+      ctx.save();ctx.translate(cx,22);
+      if(st==="FLUSH"&&!RM)ctx.rotate(Math.sin(frameT*9)*0.015-0.05);
+      ctx.shadowColor=C["amber"];ctx.shadowBlur=st==="FLUSH"?16:6;
+      const cg=ctx.createLinearGradient(0,-12,0,12);cg.addColorStop(0,"#FFD34D");cg.addColorStop(1,"#E09B12");
+      ctx.fillStyle=cg;rr(-21,-12,42,22,5);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle="rgba(34,26,5,.85)";ctx.font="700 6.5px 'B612 Mono',monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("BBHS CART",0,-4.5);
+      ctx.fillStyle="#221A05";rr(-16,2,32,5,2);ctx.fill();
+      ctx.fillStyle="#0A0F1A";
+      ctx.beginPath();ctx.arc(-13,12,3.4,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(13,12,3.4,0,7);ctx.fill();
+      ctx.restore();
+    }
 
     /* infeed chute */
     if(f){
@@ -916,23 +972,38 @@ function draw(dtReal){
       }
     }
 
-    /* belt plate label */
-    ctx.font="700 17px 'B612 Mono',monospace";ctx.fillStyle=st==="IDLE"?"#3E4D6B":C["ink"];
-    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("B"+i,x0+16,74);
-    ctx.shadowColor=col;ctx.shadowBlur=st==="IDLE"?0:8;
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x0+58,74,4,0,7);ctx.fill();ctx.shadowBlur=0;
-    ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#3E4D6B";
-    ctx.fillText(i===8?"FARTHEST":i===1?"NEAREST":"",x0+68,74);
+    /* hanging airport signage */
+    ctx.strokeStyle="#3A465E";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(x0+30,48);ctx.lineTo(x0+30,60);ctx.moveTo(x0+82,48);ctx.lineTo(x0+82,60);ctx.stroke();
+    const sg=ctx.createLinearGradient(0,60,0,94);sg.addColorStop(0,"#FFCB45");sg.addColorStop(1,"#EFA30B");
+    ctx.fillStyle="rgba(0,0,0,.35)";rr(x0+22,63,72,34,6);ctx.fill();
+    ctx.fillStyle=sg;rr(x0+20,60,72,34,6);ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.15)";rr(x0+20,88,72,6,3);ctx.fill();
+    ctx.fillStyle="#201703";ctx.font="700 16px 'B612 Mono',monospace";ctx.textAlign="left";ctx.textBaseline="middle";
+    ctx.fillText("B"+i,x0+28,73);
+    ctx.font="700 6.5px 'B612 Mono',monospace";
+    ctx.fillText(st==="IDLE"?(i===8?"FARTHEST":i===1?"NEAREST":"OPEN"):stateLbl[st],x0+28,86.5);
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x0+82,70,4,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(x0+82,70,4,0,7);ctx.stroke();
 
-    /* loop ring */
+    /* 3D carousel ring */
+    const shg=ctx.createRadialGradient(cx,LOOP.b+6,10,cx,LOOP.b+6,70);
+    shg.addColorStop(0,"rgba(0,0,0,.45)");shg.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=shg;ctx.beginPath();ctx.ellipse(cx,LOOP.b+6,66,16,0,0,7);ctx.fill();
+    ctx.save();ctx.translate(0,7);ctx.lineWidth=15;ctx.strokeStyle="#060A13";
+    rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();ctx.restore();
+    ctx.save();ctx.translate(0,3.5);ctx.lineWidth=15;ctx.strokeStyle="#111826";
+    rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();ctx.restore();
     const track=ctx.createLinearGradient(0,LOOP.t,0,LOOP.b);
-    track.addColorStop(0,"#202D48");track.addColorStop(1,"#141E33");
+    track.addColorStop(0,"#4A576F");track.addColorStop(.5,"#303B4F");track.addColorStop(1,"#3C495F");
     ctx.lineWidth=15;ctx.strokeStyle=track;
     rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();
-    ctx.lineWidth=1;ctx.strokeStyle="rgba(146,178,255,.08)";
+    ctx.lineWidth=8.5;ctx.strokeStyle="#131824";
     rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle="rgba(255,255,255,.13)";
+    rr(x0+16,LOOP.t-0.5,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();
     if(st!=="IDLE"){ctx.shadowColor=col;ctx.shadowBlur=st==="FLUSH"?18:10;}
-    ctx.lineWidth=1.5;ctx.strokeStyle=st==="IDLE"?"rgba(146,178,255,.09)":col;
+    ctx.lineWidth=1.6;ctx.strokeStyle=st==="IDLE"?"rgba(146,178,255,.10)":col;
     rr(x0+8,LOOP.t-8,96,LOOP.b-LOOP.t+16,LOOP.r+6);ctx.stroke();ctx.shadowBlur=0;
 
     /* bags */
@@ -982,24 +1053,36 @@ function draw(dtReal){
       const w2=clamp((simTime-claimStartOf(g))/claimDurOf(g),0,1);
       crowd+=Math.round(14*Math.sin(Math.PI*w2));
     }
-    crowd=clamp(crowd,0,15);
+    crowd=clamp(crowd,0,12);
     for(let k=0;k<crowd;k++){
       const s=crowdSeed[i-1][k];
-      ctx.fillStyle="rgba(159,176,203,"+(0.35+s.c*0.4)+")";
-      ctx.beginPath();ctx.arc(x0+14+s.x*84,486+s.y*26,2.6,0,7);ctx.fill();
+      drawPerson(x0+16+s.x*80,478+s.y*20,Math.floor(s.c*8),Math.floor(s.x*4),s.c,s.y>0.6,0.9);
     }
   }
 
-  /* screening lane */
-  ctx.textAlign="left";ctx.textBaseline="middle";
-  ctx.font="700 15px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("⛨",1098,73);
-  ctx.font="700 11px 'B612 Mono',monospace";ctx.fillText("SCREEN",1118,74);
+  /* screening lane — hanging dark sign + 3D ring */
+  ctx.strokeStyle="#3A465E";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(1112,48);ctx.lineTo(1112,60);ctx.moveTo(1192,48);ctx.lineTo(1192,60);ctx.stroke();
+  ctx.fillStyle="rgba(0,0,0,.35)";rr(1100,63,104,34,6);ctx.fill();
+  const sgd=ctx.createLinearGradient(0,60,0,94);sgd.addColorStop(0,"#2E2350");sgd.addColorStop(1,"#221A3C");
+  ctx.fillStyle=sgd;rr(1098,60,104,34,6);ctx.fill();
+  ctx.strokeStyle="rgba(185,147,255,.5)";ctx.lineWidth=1;rr(1098,60,104,34,6);ctx.stroke();
+  ctx.fillStyle=C["scr"];ctx.font="700 12px 'B612 Mono',monospace";ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillText("⛨ SCREEN",1108,73);
+  ctx.font="700 6.5px 'B612 Mono',monospace";ctx.fillText("SECONDARY CHECK",1108,86.5);
+  const sshg=ctx.createRadialGradient(1152,LOOP.b+6,10,1152,LOOP.b+6,70);
+  sshg.addColorStop(0,"rgba(0,0,0,.45)");sshg.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=sshg;ctx.beginPath();ctx.ellipse(1152,LOOP.b+6,60,15,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(0,7);ctx.lineWidth=15;ctx.strokeStyle="#060A13";rr(1098,LOOP.t,108,LOOP.b-LOOP.t,18);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(0,3.5);ctx.lineWidth=15;ctx.strokeStyle="#111826";rr(1098,LOOP.t,108,LOOP.b-LOOP.t,18);ctx.stroke();ctx.restore();
   const strack=ctx.createLinearGradient(0,LOOP.t,0,LOOP.b);
-  strack.addColorStop(0,"#202D48");strack.addColorStop(1,"#141E33");
+  strack.addColorStop(0,"#4A576F");strack.addColorStop(.5,"#303B4F");strack.addColorStop(1,"#3C495F");
   ctx.lineWidth=15;ctx.strokeStyle=strack;rr(1098,LOOP.t,108,LOOP.b-LOOP.t,18);ctx.stroke();
+  ctx.lineWidth=8.5;ctx.strokeStyle="#131824";rr(1098,LOOP.t,108,LOOP.b-LOOP.t,18);ctx.stroke();
   if(scrCount>0.5){ctx.shadowColor=C["scr"];ctx.shadowBlur=12;}
   ctx.lineWidth=1.5;ctx.strokeStyle=scrCount>0.5?C["scr"]:"rgba(146,178,255,.09)";
   rr(1090,LOOP.t-8,124,LOOP.b-LOOP.t+16,24);ctx.stroke();ctx.shadowBlur=0;
+  drawPerson(1104,500,4,2,0.3,false,0.95);   /* security officer */
   const moveS=RM?0:0.045*clamp(speed/30,0.4,1.6)*0.7;
   for(const g of scrVis){
     g.t=(g.t+moveS*dtReal)%1;
@@ -1012,11 +1095,16 @@ function draw(dtReal){
   ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#7E90B0";ctx.fillText("IN QUEUE",1152,292);
   ctx.font="8px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("SECONDARY",1152,310);
 
-  /* walkway chevrons */
+  /* walkway chevrons + walking passengers */
   const chevOff=RM?0:(frameT*22)%26;
-  ctx.strokeStyle="rgba(255,182,39,.4)";ctx.lineWidth=1.6;
+  ctx.strokeStyle="rgba(255,182,39,.22)";ctx.lineWidth=1.6;
   for(let x=340+chevOff;x<1040;x+=26){
-    ctx.beginPath();ctx.moveTo(x,543);ctx.lineTo(x+7,550);ctx.lineTo(x,557);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,545);ctx.lineTo(x+7,552);ctx.lineTo(x,559);ctx.stroke();
+  }
+  for(const wkr of walkers){
+    const span=970;
+    const x=54+((RM?wkr.off*span:(frameT*wkr.sp+wkr.off*span))%span);
+    drawPerson(x,546,wkr.ci,wkr.si,wkr.ph,true,0.92);
   }
 }
 
@@ -1098,40 +1186,108 @@ function renderBoard(){
   }).join("");
 }
 
-/* ---------------- mobile belt list ---------------- */
+/* ---------------- mobile belt list (persistent DOM, animated ring tracks) ---------------- */
 const mobileMQ=matchMedia("(max-width:760px)");
 const stChipCls={IDLE:"sched",ALLOC:"expct",LANDED:"land",FLUSH:"land",CLAIM:"belt",READY:"ready"};
+const TRACK_PATH="M29,7 H37 A15,15 0 0 1 52,22 V64 A15,15 0 0 1 37,79 H21 A15,15 0 0 1 6,64 V22 A15,15 0 0 1 21,7 Z";
+const TRACK_PTS=[[29,7],[52,30],[44,79],[10,70],[6,24]];
+function trackSvg(idx,tone){
+  let bags="";
+  for(let k=0;k<5;k++){
+    bags+='<g class="tbag" style="display:none"'+(RM?' transform="translate('+TRACK_PTS[k][0]+','+TRACK_PTS[k][1]+')"':'')+'>'
+      +'<rect x="-5" y="-3.2" width="10" height="6.4" rx="2" fill="'+(tone||BAGCOLS[k%BAGCOLS.length])+'"/>'
+      +'<rect x="-4" y="-2.8" width="8" height="1.4" fill="rgba(255,255,255,.3)"/>'
+      +(RM?'':'<animateMotion dur="'+(5.2+idx*0.35)+'s" repeatCount="indefinite" begin="'+(-k*1.15)+'s" rotate="auto" path="'+TRACK_PATH+'"/>')
+      +'</g>';
+  }
+  return '<svg class="bl-track" viewBox="0 0 58 86" aria-hidden="true">'
+    +'<rect x="7" y="9" width="44" height="70" rx="15" fill="none" stroke="#05090F" stroke-width="12"/>'
+    +'<rect x="7" y="7" width="44" height="70" rx="15" fill="none" stroke="#37435C" stroke-width="12"/>'
+    +'<rect x="7" y="7" width="44" height="70" rx="15" fill="none" stroke="#12161F" stroke-width="6.5"/>'
+    +'<rect class="tglow" x="1.5" y="1.5" width="55" height="81" rx="18" fill="none" stroke="#26324B" stroke-width="1.6"/>'
+    +bags+'</svg>';
+}
+const blRefs=[];let blBuilt=false;
+function buildBeltList(){
+  const host=$("beltlist");let h="";
+  for(const b of belts){
+    h+='<div class="bcard" data-idx="'+b.id+'"><div class="bl-top">'
+      +'<span class="bl-id">B'+b.id+(b.id===1?'<small>NEAREST</small>':b.id===8?'<small>FARTHEST</small>':'')+'</span>'
+      +'<span class="st sched bl-chip"><i></i>AVAILABLE</span>'
+      +'<span class="bl-count"><span class="n bl-n"></span><span class="u bl-u"></span></span></div>'
+      +'<div class="bl-body">'+trackSvg(b.id)
+      +'<div class="bl-info"><div class="bl-flight-l"></div>'
+      +'<div class="bl-bar"><div class="bl-fill"></div></div>'
+      +'<div class="bl-meta"></div></div></div></div>';
+  }
+  h+='<div class="bcard" data-st="SCR" data-idx="scr"><div class="bl-top">'
+    +'<span class="bl-id" style="color:var(--scr)">⛨ SCREEN</span>'
+    +'<span class="st bl-chip" style="color:var(--scr);background:var(--scr-dim)"><i></i>SECONDARY</span>'
+    +'<span class="bl-count"><span class="n bl-n"></span><span class="u bl-u">IN QUEUE</span></span></div>'
+    +'<div class="bl-body">'+trackSvg(9,"#B993FF")
+    +'<div class="bl-info"><div class="bl-flight-l">Tag-scanned bags auto-diverted here</div>'
+    +'<div class="bl-meta"></div></div></div></div>';
+  host.innerHTML=h;
+  host.querySelectorAll(".bcard").forEach(card=>{
+    blRefs.push({card,chip:card.querySelector(".bl-chip"),n:card.querySelector(".bl-n"),
+      u:card.querySelector(".bl-u"),fl:card.querySelector(".bl-flight-l"),
+      bar:card.querySelector(".bl-bar"),fill:card.querySelector(".bl-fill"),
+      meta:card.querySelector(".bl-meta"),glow:card.querySelector(".tglow"),
+      bags:card.querySelectorAll(".tbag")});
+  });
+  blBuilt=true;
+}
 function renderBeltList(){
   if(!mobileMQ.matches)return;
-  let h="";
-  for(const b of belts){
+  if(!blBuilt)buildBeltList();
+  for(let bi=0;bi<8;bi++){
+    const b=belts[bi],r=blRefs[bi];
     const st=beltState(b),f=b.flights[0],f2=b.flights[1];
-    h+='<div class="bcard" data-st="'+st+'"><div class="bl-top">'
-      +'<span class="bl-id">B'+b.id+(b.id===1?'<small>NEAREST</small>':b.id===8?'<small>FARTHEST</small>':'')+'</span>'
-      +'<span class="st '+stChipCls[st]+'"><i></i>'+stateLbl[st]+'</span>';
-    if(!f){h+='<span class="bl-count"><span class="u">FREE</span></span></div></div>';continue;}
-    const rem=Math.max(0,f.bags-f.claimed);
-    h+='<span class="bl-flight"><b>'+f.code+'</b> · '+f.origin+(f.intl?' · INTL':'')+'</span>'
-      +'<span class="bl-count">'+((st==="ALLOC"||st==="LANDED")
-        ?'<span class="n" style="font-size:13px">'+fmt(eta(f))+'</span><span class="u">'+(st==="ALLOC"?"ETA":"AT STAND")+'</span>'
-        :'<span class="n">'+rem+'</span><span class="u">BAGS LEFT</span>')+'</span></div>';
-    if(st==="FLUSH"||st==="CLAIM"||st==="READY"){
-      const pct=Math.round(100*f.claimed/f.bags);
-      h+='<div class="bl-bar"><div class="bl-fill" style="width:'+pct+'%;background:'+stateCol[st]+'"></div></div>';
+    r.card.dataset.st=st;
+    r.chip.className="st "+stChipCls[st]+" bl-chip";
+    r.chip.innerHTML="<i></i>"+stateLbl[st];
+    r.glow.setAttribute("stroke",st==="IDLE"?"#26324B":stateCol[st]);
+    let onBelt=0,crowd=0;
+    for(const g of b.flights){
+      onBelt+=Math.max(0,g.flushed-g.scrSent-g.claimed);
+      if(g.state==="CLAIM"||g.state==="FLUSH"){
+        const w2=clamp((simTime-claimStartOf(g))/claimDurOf(g),0,1);
+        crowd+=Math.round(14*Math.sin(Math.PI*w2));
+      }
     }
-    h+='<div class="bl-meta">'
-      +(st==="FLUSH"?'<span class="mchip am">CART '+Math.min(f.cartsDone+1,f.carts)+'/'+f.carts+' · &lt;10s</span>':'')
+    const vis=onBelt<=0?0:clamp(Math.ceil(onBelt/10),1,5);
+    r.bags.forEach((el,k)=>el.style.display=k<vis?"":"none");
+    if(!f){
+      r.fl.textContent="Belt available — awaiting allocation";
+      r.n.textContent="";r.u.textContent="FREE";
+      r.fill.style.width="0%";r.meta.innerHTML="";
+      continue;
+    }
+    const rem=Math.max(0,f.bags-f.claimed);
+    r.fl.innerHTML="<b>"+f.code+"</b> · "+f.origin+(f.intl?" · INTL":"");
+    if(st==="ALLOC"||st==="LANDED"){
+      r.n.textContent=fmt(eta(f));r.n.style.fontSize="13px";
+      r.u.textContent=st==="ALLOC"?"ETA":"AT STAND";
+      r.fill.style.width="0%";
+    }else{
+      r.n.textContent=String(rem);r.n.style.fontSize="";
+      r.u.textContent="BAGS LEFT";
+      r.fill.style.width=Math.round(100*f.claimed/f.bags)+"%";
+      r.fill.style.background=stateCol[st];
+    }
+    r.meta.innerHTML=
+      (st==="FLUSH"?'<span class="mchip am">CART '+Math.min(f.cartsDone+1,f.carts)+'/'+f.carts+' · &lt;10s</span>':'')
+      +(crowd>0?'<span class="mchip">👥 ~'+crowd+' waiting</span>':'')
       +(f.scrSent>0?'<span class="mchip sc">⛨ '+f.scrSent+' → screening</span>':'')
       +(st==="READY"?'<span class="mchip wn">attendants notified</span>':'')
-      +(f2?'<span class="mchip in">NEXT '+f2.code+' · '+fmt(eta(f2))+'</span>':'')
-      +'</div></div>';
+      +(f2?'<span class="mchip in">NEXT '+f2.code+' · '+fmt(eta(f2))+'</span>':'');
   }
-  h+='<div class="bcard" data-st="SCR"><div class="bl-top">'
-    +'<span class="bl-id" style="color:var(--scr)">⛨ SCREEN</span>'
-    +'<span class="st" style="color:var(--scr);background:var(--scr-dim)"><i></i>Secondary</span>'
-    +'<span class="bl-count"><span class="n">'+Math.round(scrCount)+'</span><span class="u">IN QUEUE</span></span></div>'
-    +'<div class="bl-meta"><span class="mchip sc">'+stats.scr+' diverted today · tag scan</span></div></div>';
-  $("beltlist").innerHTML=h;
+  const sr=blRefs[8];
+  sr.n.textContent=String(Math.round(scrCount));
+  sr.glow.setAttribute("stroke",scrCount>0.5?"#B993FF":"#26324B");
+  const svis=scrCount<=0.5?0:clamp(Math.ceil(scrCount/4),1,5);
+  sr.bags.forEach((el,k)=>el.style.display=k<svis?"":"none");
+  sr.meta.innerHTML='<span class="mchip sc">'+stats.scr+' diverted today · tag scan</span>';
 }
 
 /* ---------------- charts (hand-built SVG) ---------------- */
@@ -1237,14 +1393,117 @@ $("scrSlide").oninput=e=>{
 };
 $("scrSlide").onchange=()=>ev("sys","Screening divert rate set to <b>"+Math.round(settings.scrRate*100)+"%</b>");
 
-/* ---------------- boot: fast-forward, then live loop ---------------- */
-(function fastForward(){
+/* ================================================================
+   live data — AviationStack AMD arrivals, sim schedule as fallback
+   ================================================================ */
+const AVS_KEY="cbd67e398a3fe459e41ee052ccb36723";
+const CACHE_KEY="bbhs_avs_amd_v1", CACHE_TTL=30*60*1000;   // 30 min: free plan = 100 req/month
+let dataMode="CONNECTING";
+
+function setBadge(){
+  const b=$("liveBadge"),t=$("liveTxt");
+  if(dataMode==="LIVE"){b.classList.remove("sim");t.textContent="Live AMD arrivals · AviationStack";}
+  else if(dataMode==="CONNECTING"){b.classList.add("sim");t.textContent="Connecting live data…";}
+  else{b.classList.add("sim");t.textContent="Simulated data";}
+}
+
+/* AviationStack returns local wall-clock times with a bogus +00:00 offset —
+   parse the HH:MM portion directly as IST minutes-of-day */
+const hhmm=iso=>+iso.slice(11,13)*60+ +iso.slice(14,16);
+const CITY={DEL:"Delhi",BOM:"Mumbai",BLR:"Bengaluru",HYD:"Hyderabad",MAA:"Chennai",CCU:"Kolkata",
+  GOI:"Goa",GOX:"Goa Mopa",PNQ:"Pune",JAI:"Jaipur",IXC:"Chandigarh",LKO:"Lucknow",COK:"Kochi",
+  IDR:"Indore",NAG:"Nagpur",UDR:"Udaipur",STV:"Surat",BDQ:"Vadodara",RAJ:"Rajkot",
+  DXB:"Dubai",DWC:"Dubai WC",SHJ:"Sharjah",AUH:"Abu Dhabi",DOH:"Doha",MCT:"Muscat",KWI:"Kuwait",BAH:"Bahrain",
+  JED:"Jeddah",RUH:"Riyadh",SIN:"Singapore",KUL:"Kuala Lumpur",BKK:"Bangkok",
+  LGW:"London",FRA:"Frankfurt",IST:"Istanbul",CMB:"Colombo",KTM:"Kathmandu"};
+
+function mapFlight(r){
+  if(!r||!r.arrival||!r.arrival.scheduled||!r.flight||!r.departure)return null;
+  if(r.flight.codeshared)return null;                       // keep operating flights only
+  if(r.flight_status==="cancelled")return null;
+  const oc=r.departure.iata||"—";
+  const origin=CITY[oc]||String(r.departure.airport||oc).replace(/international|airport/ig,"").trim().slice(0,16);
+  // intl: by timezone when given; else ICAO prefix (Indian airports are VA/VE/VI/VO)
+  const icao=r.departure.icao||"";
+  const intl=r.departure.timezone?r.departure.timezone!=="Asia/Kolkata":!(icao.startsWith("VA")||icao.startsWith("VE")||icao.startsWith("VI")||icao.startsWith("VO"));
+  const code=(r.airline&&r.airline.iata?r.airline.iata+" ":"")+(r.flight.number||r.flight.iata||"—");
+  const bags=Math.round((intl?150:96)+rng()*(intl?60:56)); // bag counts stay simulated — not in any public feed
+  const f=F(code,(r.airline&&r.airline.name)||"—",origin,oc,hhmm(r.arrival.scheduled),bags,intl);
+  f.delay=r.arrival.delay!=null?+r.arrival.delay:(r.departure.delay!=null?Math.round(+r.departure.delay):0);
+  return f;
+}
+function buildLiveFlights(list){
+  const seen=new Set(),out=[];
+  for(const r of list){
+    const f=mapFlight(r);if(!f)continue;
+    const e=f.sta+f.delay;
+    if(e<SIM_START-100||e>SIM_START+240)continue;           // sim window: 100 min back, 4 h ahead
+    const k=f.code+"@"+f.sta;if(seen.has(k))continue;seen.add(k);
+    out.push(f);
+  }
+  out.sort((a,b)=>(a.sta+a.delay)-(b.sta+b.delay));
+  return out.slice(0,22);
+}
+
+async function fetchLivePage(offset){
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),9000);
+  const r=await fetch("https://api.aviationstack.com/v1/flights?access_key="+AVS_KEY
+    +"&arr_iata=AMD&limit=100&offset="+offset,{signal:ac.signal}).finally(()=>clearTimeout(to));
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();
+  if(j.error)throw new Error(j.error.code||j.error.type||"API error");
+  if(!Array.isArray(j.data))throw new Error("unexpected response shape");
+  return j;
+}
+async function getLiveRaw(){
+  try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));
+    if(c&&Date.now()-c.at<CACHE_TTL&&Array.isArray(c.data)&&c.data.length)
+      return{list:c.data,cached:true};}catch(e){}
+  const all=[];let total=Infinity;
+  for(let off=0;off<Math.min(total,300);off+=100){          // ≤3 requests per refresh
+    const j=await fetchLivePage(off);
+    total=j.pagination?j.pagination.total:all.length+j.data.length;
+    all.push(...j.data);
+    if(buildLiveFlights(all).length>=14)break;              // enough for the window — save quota
+  }
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),data:all}))}catch(e){}
+  return{list:all,cached:false};
+}
+
+/* ---------------- boot: fetch live data, fast-forward, then live loop ---------------- */
+function boot(){
   const step=1/6;
   while(simTime<SIM_START){simTime+=step;update();}
   ffDone=true;
   ev("sys","<b>Arrival Command online</b> — supervising 8 belts + screening lane, AMD arrivals");
-})();
-syncBags();renderKpis();renderBoard();renderBeltList();chartBph();chartUtil();chartFirst();refreshAiEmpty();
+  syncBags();renderKpis();renderBoard();renderBeltList();chartBph();chartUtil();chartFirst();refreshAiEmpty();
+  requestAnimationFrame(loop);
+}
+async function initData(){
+  setBadge();
+  let note="";
+  try{
+    const{list,cached}=await getLiveRaw();
+    const lf=buildLiveFlights(list);
+    if(lf.length<3)throw new Error("only "+lf.length+" flights in the current window");
+    flights.length=0;flights.push(...lf);
+    disruptions.forEach(d=>d.done=true);                    // scripted disruptions belong to the mock schedule
+    dataMode="LIVE";note=cached?"cached, <30 min old":"fresh";
+  }catch(err){
+    dataMode="SIM";note=String((err&&err.message)||err);
+  }
+  setBadge();
+  boot();
+  if(dataMode==="LIVE"){
+    $("whoNote").textContent="BBHS · Intelligent Baggage Handling Solutions · Copenhagen — live AMD arrivals via AviationStack · baggage ops simulated";
+    ev("ok","<b>Live AMD arrivals connected</b> — AviationStack feed ("+note+") · "+flights.length+" flights in window · belt &amp; bag ops simulated");
+    toast("✓ <b>Live data connected.</b> Real AMD arrivals via AviationStack ("+note+")","good");
+  }else{
+    ev("warn","<b>Live data unavailable</b> ("+note+") — running on simulated flight schedule");
+    toast("⚠ <b>Live data unavailable — switched to simulated schedule.</b><br>"+note,"warn");
+  }
+}
+initData();
 
 let acc=0;
 function loop(ts){
@@ -1261,7 +1520,6 @@ function loop(ts){
   if(acc>0.5){acc=0;renderKpis();renderBoard();renderBeltList();chartBph();chartUtil();chartFirst();}
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
 </script>
 
 </body>
