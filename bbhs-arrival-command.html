@@ -1,0 +1,1129 @@
+<title>BBHS Arrival Command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=B612:ital,wght@0,400;0,700&family=B612+Mono:wght@400;700&display=swap">
+<style>
+/* ============ BBHS Arrival Command · deliberate single-theme dark ops console ============ */
+:root{
+  --bg:#070C16; --surface:#101929; --raised:#182338; --panel:#0C1322;
+  --line:#24334F; --line-soft:#1A2540; --hairline:rgba(146,178,255,.10);
+  --ink:#EEF3FB; --ink2:#9FB0CB; --ink3:#5F7192;
+  --amber:#FFB627; --amber-hi:#FFD34D; --amber-deep:#C98F00; --amber-dim:rgba(255,182,39,.13);
+  --good:#3BD79A; --good-dim:rgba(59,215,154,.13);
+  --warn:#FF9042; --warn-dim:rgba(255,144,66,.14);
+  --crit:#F56262; --crit-dim:rgba(245,98,98,.14);
+  --info:#5FA9FF; --info-dim:rgba(95,169,255,.13);
+  --scr:#B993FF;  --scr-dim:rgba(185,147,255,.14);
+  --mono:'B612 Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+  --sans:'B612',system-ui,'Segoe UI',sans-serif;
+  --disp:'Archivo','B612',system-ui,sans-serif;
+  --r:16px;
+  --shadow:0 14px 44px rgba(2,6,14,.45), inset 0 1px 0 rgba(255,255,255,.035);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:#2B3D5E #0A101C}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#263751;border-radius:9px;border:2px solid #0A101C}
+::-webkit-scrollbar-track{background:transparent}
+body{
+  background:
+    radial-gradient(900px 420px at 12% -6%, rgba(255,182,39,.075), transparent 60%),
+    radial-gradient(1100px 520px at 88% -10%, rgba(95,169,255,.07), transparent 60%),
+    radial-gradient(700px 700px at 50% 118%, rgba(185,147,255,.05), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--ink); font-family:var(--sans);
+  font-size:13.5px; line-height:1.5; min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--info)}
+.wrap{max-width:1460px;margin:0 auto;padding:0 20px 56px}
+
+/* ============ command bar ============ */
+header.cmd{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,12,22,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hairline);
+}
+header.cmd::after{
+  content:"";display:block;height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber) 18%,var(--amber-hi) 50%,var(--amber) 82%,transparent);
+  opacity:.55;
+}
+.cmd-in{max-width:1460px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logomark{
+  width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--amber-hi),var(--amber) 55%,var(--amber-deep));
+  box-shadow:0 4px 18px rgba(255,182,39,.35), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.logomark svg{display:block}
+.brand h1{font-family:var(--disp);font-size:16.5px;font-weight:800;letter-spacing:.045em;white-space:nowrap;text-transform:uppercase}
+.brand h1 em{font-style:normal;color:var(--amber)}
+.brand .sub{font-size:10px;color:var(--ink3);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+.airport{border-left:1px solid var(--line-soft);padding-left:18px;min-width:0}
+.airport .a1{font-size:12.5px;font-weight:700;white-space:nowrap}
+.airport .a1 b{font-family:var(--mono);color:var(--amber);letter-spacing:.06em}
+.airport .a2{font-size:11px;color:var(--ink2);white-space:nowrap}
+.cmd-spacer{flex:1}
+.clockbox{text-align:right}
+.clock{font-family:var(--mono);font-size:25px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;line-height:1.05;text-shadow:0 0 22px rgba(255,182,39,.25)}
+.clock .tz{font-size:11px;color:var(--amber);font-weight:400}
+.clockdate{font-size:10px;color:var(--ink3);letter-spacing:.16em;text-transform:uppercase}
+.speedctl{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:3px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.speedctl button{
+  font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:none;border:0;border-radius:7px;
+  padding:6px 11px;cursor:pointer;transition:background .12s,color .12s;
+}
+.speedctl button:hover{color:var(--ink);background:var(--raised)}
+.speedctl button[aria-pressed="true"]{
+  background:linear-gradient(180deg,var(--amber-hi),var(--amber));color:#221A05;font-weight:700;
+  box-shadow:0 2px 10px rgba(255,182,39,.4);
+}
+.speedctl button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.livebadge{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:6px 13px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.livedot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+@media (prefers-reduced-motion: no-preference){
+  .livedot{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.3}}
+}
+
+/* ============ KPI strip ============ */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:13px;margin:20px 0 15px}
+.kpi{
+  position:relative;background:linear-gradient(180deg,rgba(24,35,56,.55),rgba(12,19,34,.9));
+  border:1px solid var(--hairline);border-radius:var(--r);padding:14px 16px 13px;
+  box-shadow:var(--shadow);overflow:hidden;transition:transform .15s,border-color .15s;
+}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(146,178,255,.22)}
+.kpi .lab{display:flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px;font-weight:700}
+.kpi .lab i{width:7px;height:7px;border-radius:2px;background:var(--info);flex:none}
+.kpi .val{font-family:var(--mono);font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi .val .unit{font-size:13px;color:var(--ink2);font-weight:400}
+.kpi .sub{font-size:11px;color:var(--ink2);margin-top:5px}
+.kpi .sub b{color:var(--good);font-weight:700}
+.kpi.hero{background:linear-gradient(180deg,rgba(255,182,39,.10),rgba(12,19,34,.92))}
+.kpi.hero .lab i{background:var(--amber)}
+.kpi.hero .val{
+  color:var(--amber);
+  background:linear-gradient(180deg,var(--amber-hi),var(--amber) 70%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ============ cards / layout ============ */
+.maingrid{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:15px;align-items:start}
+.card{
+  background:linear-gradient(180deg,rgba(20,30,49,.6),rgba(10,16,29,.92));
+  border:1px solid var(--hairline);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;
+}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line-soft)}
+.card-h h2{
+  font-family:var(--disp);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink2);font-weight:700;display:flex;align-items:center;gap:9px;
+}
+.card-h h2::before{content:"";width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,var(--amber-hi),var(--amber-deep));box-shadow:0 0 8px rgba(255,182,39,.5)}
+.card-h .hint{font-size:11px;color:var(--ink3);margin-left:auto;text-align:right}
+.card-b{padding:15px 18px}
+
+/* hall */
+.hallwrap{padding:10px 12px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#hall{display:block;width:100%;min-width:960px;height:auto;border-radius:12px}
+.hall-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 18px 13px;font-size:11px;color:var(--ink2)}
+.lg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lg i{width:9px;height:9px;border-radius:3px;flex:none;box-shadow:0 0 7px currentColor}
+.hall-legend .lgnote{margin-left:auto;color:var(--ink3)}
+.swipehint{display:none;padding:0 18px 12px;font-size:11px;color:var(--amber);letter-spacing:.08em}
+
+/* right rail */
+.rail{display:flex;flex-direction:column;gap:15px;min-width:0}
+
+/* AI advisor */
+.ai-top{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ai-top label{font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:7px;cursor:pointer}
+.switch{appearance:none;width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}
+.switch:checked{background:var(--good)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ink);transition:left .15s;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.switch:checked::after{left:17px}
+.switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.sugg{
+  border:1px solid var(--line-soft);border-left:3px solid var(--amber);
+  background:linear-gradient(180deg,rgba(255,182,39,.07),rgba(10,16,29,.6));
+  border-radius:10px;padding:11px 13px;margin-bottom:10px;
+}
+.sugg:last-child{margin-bottom:0}
+.sugg .s-h{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px;font-weight:700}
+.sugg .s-h .t{margin-left:auto;color:var(--ink3);letter-spacing:0;text-transform:none;font-family:var(--mono);font-weight:400}
+.sugg p{font-size:12.5px;color:var(--ink);margin-bottom:4px}
+.sugg .why{font-size:11.5px;color:var(--ink2);margin-bottom:10px}
+.sugg .acts{display:flex;gap:8px}
+.btn{font-family:var(--sans);font-size:12px;font-weight:700;border-radius:8px;padding:7px 15px;cursor:pointer;border:1px solid var(--line);background:var(--raised);color:var(--ink);transition:filter .12s}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:linear-gradient(180deg,var(--amber-hi),var(--amber));border-color:transparent;color:#221A05;box-shadow:0 3px 14px rgba(255,182,39,.35)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.sugg.applied{border-left-color:var(--good);opacity:.7}
+.sugg.applied .s-h{color:var(--good)}
+.ai-empty{font-size:12px;color:var(--ink3);padding:4px 2px}
+.ai-empty b{color:var(--good)}
+
+/* arrivals board */
+.board{max-height:330px;overflow-y:auto}
+table.arr{width:100%;border-collapse:collapse;font-size:12px}
+table.arr th{
+  position:sticky;top:0;z-index:1;background:#0D1526;text-align:left;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3);font-weight:700;padding:8px 9px;border-bottom:1px solid var(--line);
+}
+table.arr td{padding:7px 9px;border-bottom:1px solid rgba(26,37,64,.6);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
+table.arr tbody tr{transition:background .12s}
+table.arr tbody tr:hover{background:rgba(146,178,255,.05)}
+table.arr tr:last-child td{border-bottom:0}
+td.mono,th.num{font-family:var(--mono)}
+.fcode{font-family:var(--mono);font-weight:700}
+.fintl{display:inline-block;margin-left:5px;font-size:8.5px;letter-spacing:.08em;color:var(--scr);border:1px solid rgba(185,147,255,.5);border-radius:4px;padding:0 4px;vertical-align:1px}
+.beltbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:11px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.beltbadge.on{background:var(--amber-dim);border-color:rgba(255,182,39,.55);color:var(--amber);box-shadow:0 0 10px rgba(255,182,39,.15)}
+.delta{font-family:var(--mono);font-size:10.5px;border-radius:4px;padding:1px 5px}
+.delta.late{color:var(--warn);background:var(--warn-dim)}
+.delta.early{color:var(--good);background:var(--good-dim)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 8px}
+.st i{width:6px;height:6px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 6px currentColor}
+.st.sched{color:var(--ink3);background:var(--raised)}
+.st.expct{color:var(--info);background:var(--info-dim)}
+.st.land{color:var(--amber);background:var(--amber-dim)}
+.st.belt{color:var(--good);background:var(--good-dim)}
+.st.ready{color:var(--warn);background:var(--warn-dim)}
+.st.done{color:var(--ink3);background:var(--raised)}
+
+/* event feed */
+.feed{max-height:300px;overflow-y:auto;display:flex;flex-direction:column}
+.ev{display:flex;gap:10px;padding:8px 18px;border-bottom:1px solid rgba(26,37,64,.55);font-size:12px;align-items:baseline}
+.ev:last-child{border-bottom:0}
+.ev .t{font-family:var(--mono);font-size:10.5px;color:var(--ink3);flex:none;width:40px;font-variant-numeric:tabular-nums}
+.ev .tag{flex:none;width:8px;height:8px;border-radius:3px;align-self:center;box-shadow:0 0 8px currentColor}
+.ev p{color:var(--ink2);min-width:0}
+.ev p b{color:var(--ink);font-weight:700}
+.ev.k-flush .tag{background:var(--amber);color:var(--amber)} .ev.k-ready .tag{background:var(--warn);color:var(--warn)}
+.ev.k-alloc .tag{background:var(--info);color:var(--info)} .ev.k-scr .tag{background:var(--scr);color:var(--scr)}
+.ev.k-ai .tag{background:var(--amber);color:var(--amber)} .ev.k-ok .tag{background:var(--good);color:var(--good)}
+.ev.k-warn .tag{background:var(--crit);color:var(--crit)} .ev.k-sys .tag{background:var(--ink3);color:transparent}
+
+/* analytics */
+.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:15px}
+.chart{width:100%;display:block}
+.chart text{font-family:var(--mono);font-size:9.5px;fill:var(--ink3)}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .grid{stroke:var(--line-soft);stroke-width:1}
+.chart .dl{font-size:10px;fill:var(--ink2)}
+.chart .dlh{font-size:10px;fill:var(--ink);font-weight:700}
+
+/* settings + footer */
+.botgrid{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:15px;margin-top:15px;align-items:start}
+.setrow{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.setting .s-lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--ink2);margin-bottom:8px}
+.setting .s-lab b{font-family:var(--mono);color:var(--amber);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--amber);cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.setting .s-note{font-size:10.5px;color:var(--ink3);margin-top:6px}
+.sysnote{font-size:12px;color:var(--ink2)}
+.sysnote b{color:var(--ink)}
+.pitch{display:flex;flex-wrap:wrap;gap:10px 30px;align-items:center;justify-content:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink3);font-size:11.5px}
+.pitch b{color:var(--amber);font-family:var(--mono);font-size:15px;font-weight:700;margin-right:6px;text-shadow:0 0 16px rgba(255,182,39,.35)}
+.pitch .who{width:100%;text-align:center;color:var(--ink3);font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+
+/* tooltip + toast */
+#tip{
+  position:fixed;z-index:100;pointer-events:none;display:none;max-width:290px;
+  background:rgba(6,10,19,.96);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-size:11.5px;color:var(--ink2);box-shadow:0 14px 44px rgba(0,0,0,.6);backdrop-filter:blur(6px);
+}
+#tip .tt{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.06em;margin-bottom:5px}
+#tip .row{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+#tip .row span:last-child{font-family:var(--mono);color:var(--ink)}
+#toasts{position:fixed;top:70px;right:18px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:334px}
+.toast{
+  background:rgba(6,10,19,.96);border:1px solid var(--line);border-left:3px solid var(--amber);
+  border-radius:10px;padding:11px 14px;font-size:12px;color:var(--ink2);box-shadow:0 14px 40px rgba(0,0,0,.6);
+}
+.toast b{color:var(--ink)}
+.toast.good{border-left-color:var(--good)}
+.toast.warn{border-left-color:var(--warn)}
+@media (prefers-reduced-motion: no-preference){
+  .toast{animation:tin .25s ease-out}
+  @keyframes tin{from{transform:translateX(20px);opacity:0}}
+}
+
+/* ============ responsive ============ */
+@media (max-width:1180px){
+  .maingrid,.botgrid{grid-template-columns:1fr}
+  .analytics{grid-template-columns:1fr}
+}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .airport .a2{display:none}
+  .swipehint{display:block}
+  .clock{font-size:20px}
+  .cmd-in{gap:12px;padding:10px 14px}
+  .wrap{padding:0 12px 44px}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi .val{font-size:23px}
+  .airport{display:none}
+  .livebadge{display:none}
+  .brand h1{font-size:14px}
+  .setrow{grid-template-columns:1fr}
+  #toasts{left:12px;right:12px;max-width:none}
+  .clockdate{display:none}
+}
+</style>
+
+<header class="cmd"><div class="cmd-in">
+  <div class="brand">
+    <div class="logomark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 22 22"><g fill="none" stroke="#221A05" stroke-width="2.1" stroke-linecap="round"><path d="M3 15.5h16"/><circle cx="6.5" cy="18.6" r="1.6" fill="#221A05" stroke="none"/><circle cx="15.5" cy="18.6" r="1.6" fill="#221A05" stroke="none"/><rect x="5" y="4" width="7" height="8.4" rx="1.6"/><path d="M15 12.4V7.2l3.4 2.1v3.1"/></g></svg>
+    </div>
+    <div>
+      <h1>BBHS <em>Arrival Command</em></h1>
+      <div class="sub">Intelligent Baggage Handling · Copenhagen</div>
+    </div>
+  </div>
+  <div class="airport">
+    <div class="a1">Sardar Vallabhbhai Patel Intl · Ahmedabad <b>AMD</b></div>
+    <div class="a2">Arrivals hall · 8 claim belts + screening lane · combined T1/T2 view</div>
+  </div>
+  <div class="cmd-spacer"></div>
+  <div class="livebadge"><span class="livedot"></span>Simulated live demo</div>
+  <div class="speedctl" role="group" aria-label="Simulation speed">
+    <button id="sp0" aria-pressed="false" title="Pause">⏸</button>
+    <button id="sp1" aria-pressed="false" title="12× time">12×</button>
+    <button id="sp2" aria-pressed="true" title="30× time">30×</button>
+    <button id="sp3" aria-pressed="false" title="120× time">120×</button>
+  </div>
+  <div class="clockbox">
+    <div class="clock"><span id="clock">--:--:--</span> <span class="tz">IST</span></div>
+    <div class="clockdate" id="clockdate">&nbsp;</div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+  <!-- KPI strip -->
+  <section class="kpis" aria-label="Key metrics">
+    <div class="kpi hero"><div class="lab"><i></i>Bags handled today</div><div class="val" id="kBags">—</div><div class="sub">via BBHS carts &amp; boosters</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Manual lifts eliminated</div><div class="val" id="kLifts">—</div><div class="sub"><b>95%</b> of tarmac lifting removed</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Avg first-bag delivery</div><div class="val" id="kFirst">—<span class="unit"> min</span></div><div class="sub">industry average ≈ 24 min</div></div>
+    <div class="kpi"><div class="lab"><i></i>Belts active</div><div class="val" id="kBelts">—<span class="unit"> / 8</span></div><div class="sub" id="kBeltsSub">&nbsp;</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--scr)"></i>Screening diverts</div><div class="val" id="kScr">—</div><div class="sub">auto-redirected by tag scan</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--amber)"></i>Crossovers avoided</div><div class="val" id="kCross">—</div><div class="sub">far-belt-first sequencing</div></div>
+  </section>
+
+  <!-- main -->
+  <div class="maingrid">
+    <section class="card" aria-label="Live arrival hall">
+      <div class="card-h"><h2>Arrival hall — live</h2><span class="hint" id="hallHint">Hover or tap a belt · belts release at &lt;<span id="thrEcho">6</span> bags</span></div>
+      <div class="hallwrap"><canvas id="hall" width="1240" height="610" aria-label="Live map of eight claim belts and screening lane"></canvas></div>
+      <div class="swipehint">← swipe the hall to pan →</div>
+      <div class="hall-legend">
+        <span class="lg"><i style="background:var(--info);color:var(--info)"></i>Allocated</span>
+        <span class="lg"><i style="background:var(--amber);color:var(--amber)"></i>Flushing (&lt;10 s / cart)</span>
+        <span class="lg"><i style="background:var(--good);color:var(--good)"></i>Claiming</span>
+        <span class="lg"><i style="background:var(--warn);color:var(--warn)"></i>Release soon</span>
+        <span class="lg"><i style="background:var(--scr);color:var(--scr)"></i>Screening divert</span>
+        <span class="lgnote">B8 is farthest from entry — first to land, farthest belt: flows never cross</span>
+      </div>
+    </section>
+
+    <div class="rail">
+      <section class="card" aria-label="AI belt advisor">
+        <div class="card-h"><h2>AI belt advisor</h2>
+          <div class="ai-top"><label><input type="checkbox" class="switch" id="autopilot">Auto-apply</label></div>
+        </div>
+        <div class="card-b" id="aiBox">
+          <div class="ai-empty" id="aiEmpty"><b>●</b> Allocation optimal — monitoring ETAs, belt load and pax flow for conflicts.</div>
+          <div id="aiList"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Arrivals board">
+        <div class="card-h"><h2>Arrivals</h2><span class="hint">STA · live ETA</span></div>
+        <div class="board"><table class="arr">
+          <thead><tr><th class="num">ETA</th><th>Flight</th><th>From</th><th>Belt</th><th class="num">Bags</th><th>Status</th></tr></thead>
+          <tbody id="arrBody"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card" aria-label="Operations feed">
+        <div class="card-h"><h2>Ops feed</h2><span class="hint">attendant notifications</span></div>
+        <div class="feed" id="feed"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- analytics -->
+  <section class="analytics" aria-label="Analytics">
+    <div class="card"><div class="card-h"><h2>Bags per hour</h2><span class="hint">today · live</span></div>
+      <div class="card-b" id="chBph"></div></div>
+    <div class="card"><div class="card-h"><h2>Belt utilisation</h2><span class="hint">occupied time since 05:00</span></div>
+      <div class="card-b" id="chUtil"></div></div>
+    <div class="card"><div class="card-h"><h2>First-bag delivery</h2><span class="hint">last flights · target 10 min</span></div>
+      <div class="card-b" id="chFirst"></div></div>
+  </section>
+
+  <!-- settings -->
+  <div class="botgrid">
+    <section class="card" aria-label="Operational settings">
+      <div class="card-h"><h2>Ops parameters</h2><span class="hint">changes apply live to the running system</span></div>
+      <div class="card-b setrow">
+        <div class="setting">
+          <div class="s-lab"><span>Belt-release threshold</span><b id="thrVal">6 bags</b></div>
+          <input type="range" id="thrSlide" min="3" max="10" step="1" value="6" aria-label="Belt release threshold in bags">
+          <div class="s-note">When remaining bags fall below this, attendants are notified and the belt is offered to the next flight (per client SOP).</div>
+        </div>
+        <div class="setting">
+          <div class="s-lab"><span>Screening divert rate (international)</span><b id="scrVal">5%</b></div>
+          <input type="range" id="scrSlide" min="0" max="12" step="1" value="5" aria-label="Screening divert rate percent">
+          <div class="s-note">Tag-scanned bags flagged for secondary screening are auto-diverted to the screening lane before reaching the claim belt.</div>
+        </div>
+      </div>
+    </section>
+    <section class="card" aria-label="About this demo">
+      <div class="card-h"><h2>System</h2></div>
+      <div class="card-b sysnote">
+        Capacity Boosters pre-sort and orient outbound bags into gravity-fed <b>BBHS Carts</b>; on arrival, a full cart flushes onto the belt in under 10 seconds at the Arrival Station. Allocation follows <b>far-belt-first</b> sequencing so passenger flows never cross, with a maximum of two flights per belt separated by a clearance gap. In production this console connects directly to the airport AODB / FIDS feed.
+      </div>
+    </section>
+  </div>
+
+  <footer class="pitch">
+    <span><b>95%</b>less manual lifting</span>
+    <span><b>&lt;10 s</b>full-cart flush</span>
+    <span><b>60%</b>smaller arrival footprint</span>
+    <span><b>2×</b>faster turnarounds</span>
+    <span class="who">BBHS · Intelligent Baggage Handling Solutions · Copenhagen — demo with simulated AMD flight data</span>
+  </footer>
+</main>
+
+<div id="tip" role="tooltip"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   BBHS Arrival Command — simulation engine + renderer
+   ================================================================ */
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const fmt=t=>{t=((t%1440)+1440)%1440;const h=Math.floor(t/60),m=Math.floor(t%60);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")};
+const fmtS=t=>{const s=Math.floor((t%1)*60);return fmt(t)+":"+String(s).padStart(2,"0")};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rng=mulberry(20260828);
+
+/* ---------------- clock anchored to real IST ---------------- */
+const _now=new Date();
+const _istMin=(()=>{const u=_now.getTime()+_now.getTimezoneOffset()*60000;const ist=new Date(u+330*60000);return ist.getHours()*60+ist.getMinutes()})();
+const SIM_START=Math.max(410,Math.min(1380,_istMin));   // clamp into a sane ops window
+{const u=_now.getTime()+_now.getTimezoneOffset()*60000;const ist=new Date(u+330*60000);
+ $("clockdate").textContent=ist.toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short"})+" · Ops live";}
+const T=o=>SIM_START+o;
+
+/* ---------------- settings & state ---------------- */
+const settings={threshold:6,scrRate:0.05};
+let simTime=SIM_START-80;          // fast-forward 80 min of history first
+let speed=30;                      // sim-seconds per real second
+let lastRAF=null, ffDone=false;
+
+const stats={bags:2184,lifts:Math.round(2184*1.9),scr:41,cross:37,firstSum:0,firstN:0};
+const bagsPerHour={};
+{const curve=[.18,.42,.66,.75,.61,.54,.5,.58,.63,.55,.5,.52,.6,.66,.58,.5,.44,.4,.35];
+ const sh=Math.floor((SIM_START-80)/60);
+ for(let h=5;h<=sh;h++)bagsPerHour[h]=Math.round(620*curve[(h-5)%curve.length]*(0.9+rng()*0.2));}
+const utilMins={};
+{const frac={8:.82,7:.78,6:.72,5:.63,4:.58,3:.52,2:.47,1:.43};
+ for(let i=1;i<=8;i++)utilMins[i]=Math.round(Math.max(10,(SIM_START-80-300))*frac[i]);}
+const firstBagRecs=[{c:"6E 2115",v:11.2},{c:"AI 091",v:9.8},{c:"6E 638",v:10.4},{c:"QP 1409",v:8.9},{c:"IX 384",v:9.6},{c:"6E 507",v:10.1}];
+
+/* ---------------- flights (real AMD routes/airlines, simulated ops times) ---------------- */
+function F(code,al,origin,oc,sta,bags,intl){return{code,al,origin,oc,sta,bags,intl,
+  delay:0,state:"SCHED",belt:null,carts:Math.max(2,Math.ceil(bags/55)),cartsDone:0,
+  flushed:0,claimed:0,flagged:0,scrSent:0,readyFired:false,doneAt:null,firstBag:null,heldLog:false}}
+const flights=[
+  F("QP 1123","Akasa Air","Delhi","DEL",T(-25),128,false),
+  F("6E 482","IndiGo","Mumbai","BOM",T(-8),146,false),
+  F("EK 538","Emirates","Dubai","DXB",T(20),208,true),
+  F("6E 6274","IndiGo","Bengaluru","BLR",T(48),132,false),
+  F("AI 819","Air India","Delhi","DEL",T(62),154,false),
+  F("QR 536","Qatar Airways","Doha","DOH",T(78),186,true),
+  F("SG 2909","SpiceJet","Hyderabad","HYD",T(92),104,false),
+  F("G9 421","Air Arabia","Sharjah","SHJ",T(112),168,true),
+  F("6E 5311","IndiGo","Kolkata","CCU",T(128),141,false),
+  F("FZ 435","flydubai","Dubai","DXB",T(148),176,true),
+  F("IX 174","Air India Express","Dubai","DXB",T(166),158,true),
+  F("SQ 528","Singapore Airlines","Singapore","SIN",T(182),192,true),
+  F("6E 743","IndiGo","Chennai","MAA",T(198),118,false),
+  F("AI 486","Air India","Delhi","DEL",T(215),149,false),
+  F("QP 1350","Akasa Air","Bengaluru","BLR",T(232),122,false),
+];
+const eta=f=>f.sta+f.delay;
+const flushStartOf=f=>eta(f)+(f.intl?12:8);
+const cartCycle=1.0;                                   // min: 10 s flush + ~50 s cart swap
+const claimStartOf=f=>eta(f)+(f.intl?18:9);
+const claimDurOf=f=>(f.intl?32:22);
+
+/* scripted disruptions -> exercise the AI advisor */
+const disruptions=[
+  {t:T(58),code:"QR 536",d:+42,note:"ATC flow control ex-Doha"},
+  {t:T(95),code:"6E 5311",d:+18,note:"late departure Kolkata"},
+  {t:T(120),code:"SQ 528",d:-14,note:"tailwinds en route"},
+];
+
+/* ---------------- belts ---------------- */
+const belts=[];for(let i=1;i<=8;i++)belts.push({id:i,flights:[],vis:[]});
+let scrCount=6, scrVis=[];
+const beltOf=id=>belts[id-1];
+
+/* ---------------- feed / toast ---------------- */
+const feedEl=$("feed");
+function ev(kind,html){
+  const d=document.createElement("div");d.className="ev k-"+kind;
+  d.innerHTML='<span class="t">'+fmt(simTime)+'</span><span class="tag"></span><p>'+html+'</p>';
+  feedEl.prepend(d);
+  while(feedEl.children.length>42)feedEl.lastChild.remove();
+}
+function toast(html,cls){
+  if(!ffDone)return;
+  const d=document.createElement("div");d.className="toast "+(cls||"");d.innerHTML=html;
+  $("toasts").append(d);setTimeout(()=>d.remove(),6000);
+}
+
+/* ---------------- allocation (far-belt-first, anti-crossover) ---------------- */
+function crowdedBelts(){
+  return belts.filter(b=>b.flights.some(f=>
+    f.state==="LANDED"||f.state==="FLUSH"||
+    (f.state==="CLAIM"&&f.bags-f.claimed>settings.threshold))).map(b=>b.id);
+}
+function allocate(f){
+  const crowd=crowdedBelts();
+  const lowestCrowd=crowd.length?Math.min(...crowd):9;
+  const free=belts.filter(b=>b.flights.length===0).map(b=>b.id);
+  let pick=null,crossed=false,shared=false;
+  const below=free.filter(id=>id<lowestCrowd);
+  if(below.length)pick=Math.max(...below);
+  else if(free.length){pick=Math.max(...free);crossed=true;}
+  else{
+    const shareable=belts.filter(b=>b.flights.length===1&&b.flights[0].state!=="SCHED"&&
+      (b.flights[0].bags-b.flights[0].claimed)<=settings.threshold+10&&
+      simTime-flushStartOf(b.flights[0])>=20);
+    if(shareable.length){pick=Math.max(...shareable.map(b=>b.id));shared=true;}
+  }
+  if(pick==null){
+    if(!f.heldLog){ev("warn","<b>"+f.code+"</b> held at Arrival Station — no belt clear yet");f.heldLog=true;}
+    return false;
+  }
+  f.belt=pick;beltOf(pick).flights.push(f);f.state="ALLOC";
+  if(!crossed)stats.cross++;
+  ev("alloc","<b>Belt "+pick+"</b> allocated to <b>"+f.code+"</b> ("+f.oc+") · ETA "+fmt(eta(f))+(shared?" · shared, gap OK":crossed?" · crossover unavoidable":""));
+  aiCheck();
+  return true;
+}
+
+/* ---------------- AI advisor ---------------- */
+const aiList=$("aiList");const suggestions=[];
+function aiCheck(){
+  const pend=flights.filter(f=>(f.state==="ALLOC"||f.state==="LANDED")&&f.belt!=null);
+  pend.sort((a,b)=>eta(a)-eta(b));
+  for(let i=0;i<pend.length;i++)for(let j=i+1;j<pend.length;j++){
+    const A=pend[i],B=pend[j];
+    if(eta(B)-eta(A)>50)continue;
+    if(A.belt<B.belt){
+      const key=A.code+"|"+B.code;
+      if(suggestions.some(s=>s.key===key&&s.open))continue;
+      addSuggestion(key,A,B);
+    }
+  }
+}
+function addSuggestion(key,A,B){
+  const s={key,A,B,open:true,el:null,born:simTime};
+  suggestions.push(s);
+  const d=document.createElement("div");d.className="sugg";s.el=d;
+  d.innerHTML='<div class="s-h">⚡ Reallocation proposed<span class="t">'+fmt(simTime)+'</span></div>'
+    +'<p>Swap <b>'+A.code+'</b> (Belt '+A.belt+') ↔ <b>'+B.code+'</b> (Belt '+B.belt+')</p>'
+    +'<div class="why">'+A.code+' now lands '+fmt(eta(A))+', before '+B.code+' ('+fmt(eta(B))+'), but holds the nearer belt — pax flows would cross in the hall.</div>'
+    +'<div class="acts"><button class="btn primary">Apply swap</button><button class="btn">Dismiss</button></div>';
+  const[ap,dm]=d.querySelectorAll("button");
+  ap.onclick=()=>applySuggestion(s,false);
+  dm.onclick=()=>{s.open=false;d.remove();refreshAiEmpty();};
+  aiList.prepend(d);refreshAiEmpty();
+  ev("ai","AI: swap proposed — <b>"+A.code+"</b> ↔ <b>"+B.code+"</b> to keep flows non-crossing");
+  toast("⚡ <b>AI advisor:</b> belt swap proposed for "+A.code+" ↔ "+B.code,"warn");
+}
+function applySuggestion(s,auto){
+  const{A,B}=s;
+  if(!s.open)return;
+  s.open=false;
+  const ok=(A.state==="ALLOC"||A.state==="LANDED")&&(B.state==="ALLOC"||B.state==="LANDED");
+  if(ok){
+    const ba=beltOf(A.belt),bb=beltOf(B.belt);
+    ba.flights[ba.flights.indexOf(A)]=B;bb.flights[bb.flights.indexOf(B)]=A;
+    const t=A.belt;A.belt=B.belt;B.belt=t;
+    stats.cross++;
+    ev("ai","AI swap "+(auto?"auto-":"")+"applied — <b>"+A.code+"</b> → Belt "+A.belt+", <b>"+B.code+"</b> → Belt "+B.belt);
+    toast("✓ <b>Swap applied.</b> "+A.code+" → Belt "+A.belt+", "+B.code+" → Belt "+B.belt,"good");
+  }
+  if(s.el){s.el.classList.add("applied");const a=s.el.querySelector(".acts");if(a)a.remove();
+    setTimeout(()=>{s.el.remove();refreshAiEmpty();},9000);}
+  refreshAiEmpty();
+}
+function refreshAiEmpty(){$("aiEmpty").style.display=aiList.children.length?"none":"block"}
+function aiTick(){
+  const live=f=>f.state==="ALLOC"||f.state==="LANDED";
+  for(const s of suggestions)
+    if(s.open&&(!live(s.A)||!live(s.B))){s.open=false;if(s.el)s.el.remove();refreshAiEmpty();}
+  if($("autopilot").checked)
+    for(const s of suggestions)if(s.open&&simTime-s.born>2)applySuggestion(s,true);
+}
+
+/* ---------------- disruption + flight state machine ---------------- */
+function applyDisruptions(){
+  for(const d of disruptions){
+    if(d.done||simTime<d.t)continue;
+    d.done=true;
+    const f=flights.find(x=>x.code===d.code);
+    if(!f||f.state==="FLUSH"||f.state==="CLAIM"||f.state==="DONE")continue;
+    f.delay+=d.d;
+    const late=d.d>0;
+    ev(late?"warn":"ok","<b>"+f.code+"</b> ETA revised "+(late?"+":"−")+Math.abs(d.d)+" min → "+fmt(eta(f))+" · "+d.note);
+    toast((late?"⚠":"↗")+" <b>"+f.code+"</b> "+(late?"delayed +":"early −")+Math.abs(d.d)+" min · "+d.note,late?"warn":"good");
+    aiCheck();
+  }
+}
+function stepFlight(f){
+  const t=simTime;
+  if(f.state==="SCHED"&&t>=eta(f)-25)allocate(f);
+  if(f.state==="ALLOC"&&t>=eta(f)){f.state="LANDED";
+    ev("sys","<b>"+f.code+"</b> landed "+(f.delay?("("+(f.delay>0?"+":"−")+Math.abs(f.delay)+" min) "):"")+"— BBHS carts loading at stand");}
+  if(f.state==="LANDED"&&t>=flushStartOf(f)){f.state="FLUSH";
+    ev("flush","<b>"+f.code+"</b> cart train docked at Belt "+f.belt+" — flush commencing");
+    if(f.intl){f.flagged=Math.round(f.bags*settings.scrRate);
+      if(f.flagged>0)ev("scr","Tag scan: <b>"+f.flagged+" bags</b> from "+f.code+" flagged → screening lane");}
+  }
+  if(f.state==="FLUSH"){
+    const el=t-flushStartOf(f);
+    // cart k completes its 10 s flush at (k-1)*cartCycle + 10 s
+    let cd=0;for(let k=1;k<=f.carts;k++)if(el>=(k-1)*cartCycle+10/60)cd=k;
+    if(cd>f.cartsDone){
+      for(let k=f.cartsDone+1;k<=cd;k++){
+        const chunk=Math.min(55,f.bags-(k-1)*55);
+        ev("flush","<b>"+f.code+"</b> cart "+k+"/"+f.carts+" flushed — "+chunk+" bags in "+(8.6+rng()*1.3).toFixed(1)+" s");
+        if(k===1){f.firstBag=+(t-eta(f)).toFixed(1);stats.firstSum+=f.firstBag;stats.firstN++;
+          firstBagRecs.push({c:f.code,v:f.firstBag});if(firstBagRecs.length>14)firstBagRecs.shift();}
+      }
+      f.cartsDone=cd;
+    }
+    const newFlushed=Math.min(f.bags,cd*55);
+    if(newFlushed>f.flushed){
+      const add=newFlushed-f.flushed;
+      const sc=f.flagged?Math.min(f.flagged-f.scrSent,Math.round(add*settings.scrRate*1.6)):0;
+      f.scrSent+=sc;scrCount+=sc;stats.scr+=sc;
+      stats.bags+=add;stats.lifts=Math.round(stats.bags*1.9);
+      const h=Math.floor(t/60);bagsPerHour[h]=(bagsPerHour[h]||0)+add;
+      f.flushed=newFlushed;
+    }
+    if(cd>=f.carts){f.state="CLAIM";}
+  }
+  if(f.state==="CLAIM"||f.state==="FLUSH"){
+    const target=Math.round(f.bags*ss((t-claimStartOf(f))/claimDurOf(f)));
+    f.claimed=Math.min(f.flushed,Math.max(f.claimed,target));
+    const remaining=f.bags-f.claimed;
+    if(!f.readyFired&&f.flushed>=f.bags&&remaining<=settings.threshold){
+      f.readyFired=true;
+      ev("ready","<b>Belt "+f.belt+"</b> below threshold ("+remaining+" bags) — attendants notified, belt offered to next flight");
+      toast("🛎 <b>Belt "+f.belt+" ready.</b> "+remaining+" bags left from "+f.code+" — attendants clearing per SOP","warn");
+    }
+    if(f.state==="CLAIM"&&f.claimed>=f.bags&&f.doneAt==null){
+      f.doneAt=t;
+      ev("ok","<b>"+f.code+"</b> claim complete — "+f.bags+" bags delivered");
+    }
+  }
+  if(f.doneAt!=null&&f.state!=="DONE"&&t>=f.doneAt+4){
+    f.state="DONE";
+    const b=beltOf(f.belt);const i=b.flights.indexOf(f);if(i>=0)b.flights.splice(i,1);
+    ev("sys","<b>Belt "+f.belt+"</b> cleared — available for allocation");
+  }
+}
+
+/* ---------------- master update ---------------- */
+let lastUtilT=SIM_START-80;
+function update(){
+  applyDisruptions();
+  for(const f of flights)stepFlight(f);
+  const dt=simTime-lastUtilT;
+  if(dt>0){for(const b of belts)if(b.flights.length)utilMins[b.id]+=dt;
+    scrCount=Math.max(0,scrCount-0.8*dt);lastUtilT=simTime;}
+  aiTick();
+}
+
+/* ================================================================
+   canvas renderer
+   ================================================================ */
+const cv=$("hall"),ctx=cv.getContext("2d");
+const W=1240,H=610,DPR=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*DPR;cv.height=H*DPR;cv.style.aspectRatio=W+"/"+H;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={};["--bg","--surface","--raised","--panel","--line","--line-soft","--ink","--ink2","--ink3",
+"--amber","--amber-hi","--good","--warn","--crit","--info","--scr"].forEach(k=>C[k.slice(2)]=css(k));
+const BAGCOLS=["#7E93B3","#5E7291","#A08363","#5E9E93","#55657F","#8C7BA8"];
+
+const BELT_X=i=>26+(i-1)*128, COLW=112;
+const LOOP={t:118,b:472,r:20};
+function perim(rect,r,n){
+  const pts=[];const{x0,x1,y0,y1}=rect;
+  const w=x1-x0-2*r,h=y1-y0-2*r,arc=Math.PI*r/2;
+  const P=2*w+2*h+4*arc;
+  for(let k=0;k<n;k++){
+    let d=P*k/n,x,y,a;
+    const topC=(x0+x1)/2;
+    d=(d+(topC-(x0+r)))%P;
+    if(d<w){x=x0+r+d;y=y0;a=0;}
+    else if(d<w+arc){const q=(d-w)/r;x=x1-r+Math.sin(q)*r;y=y0+r-Math.cos(q)*r;a=q;}
+    else if(d<w+arc+h){x=x1;y=y0+r+(d-w-arc);a=Math.PI/2;}
+    else if(d<w+2*arc+h){const q=(d-w-arc-h)/r;x=x1-r+Math.cos(q)*r;y=y1-r+Math.sin(q)*r;a=Math.PI/2+q;}
+    else if(d<2*w+2*arc+h){x=x1-r-(d-w-2*arc-h);y=y1;a=Math.PI;}
+    else if(d<2*w+3*arc+h){const q=(d-2*w-2*arc-h)/r;x=x0+r-Math.sin(q)*r;y=y1-r+Math.cos(q)*r;a=Math.PI+q;}
+    else if(d<2*w+3*arc+2*h){x=x0;y=y1-r-(d-2*w-3*arc-h);a=3*Math.PI/2;}
+    else{const q=(d-2*w-3*arc-2*h)/r;x=x0+r-Math.cos(q)*r;y=y0+r-Math.sin(q)*r;a=3*Math.PI/2+q;}
+    pts.push({x,y,a});
+  }
+  return pts;
+}
+const NPTS=220;
+const beltPts=[],scrPts=perim({x0:1098,x1:1206,y0:LOOP.t,y1:LOOP.b},18,NPTS);
+for(let i=1;i<=8;i++)beltPts.push(perim({x0:BELT_X(i)+16,x1:BELT_X(i)+96,y0:LOOP.t,y1:LOOP.b},LOOP.r,NPTS));
+const crowdSeed=belts.map(()=>Array.from({length:16},()=>({x:rng(),y:rng(),c:rng()})));
+
+function rrOn(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const rr=(x,y,w,h,r)=>rrOn(ctx,x,y,w,h,r);
+
+/* ---- static background layer (drawn once) ---- */
+const bg=document.createElement("canvas");bg.width=W*DPR;bg.height=H*DPR;
+{
+  const b=bg.getContext("2d");b.setTransform(DPR,0,0,DPR,0,0);
+  const floor=b.createLinearGradient(0,0,0,H);
+  floor.addColorStop(0,"#0B1322");floor.addColorStop(.55,"#080E1B");floor.addColorStop(1,"#070C16");
+  rrOn(b,0,0,W,H,12);b.fillStyle=floor;b.fill();
+  /* dot grid */
+  b.fillStyle="rgba(146,178,255,.05)";
+  for(let x=22;x<W;x+=26)for(let y=60;y<526;y+=26){b.fillRect(x,y,1.4,1.4);}
+  /* cart-dock rail */
+  const rail=b.createLinearGradient(0,10,0,48);
+  rail.addColorStop(0,"#16223A");rail.addColorStop(1,"#101A2D");
+  rrOn(b,14,10,W-28,38,9);b.fillStyle=rail;b.fill();
+  b.strokeStyle="rgba(146,178,255,.12)";b.lineWidth=1;rrOn(b,14,10,W-28,38,9);b.stroke();
+  b.beginPath();b.moveTo(15,49);b.lineTo(W-15,49);
+  const rg=b.createLinearGradient(0,0,W,0);
+  rg.addColorStop(0,"rgba(255,182,39,0)");rg.addColorStop(.5,"rgba(255,182,39,.5)");rg.addColorStop(1,"rgba(255,182,39,0)");
+  b.strokeStyle=rg;b.lineWidth=1.5;b.stroke();
+  b.font="700 9.5px 'B612 Mono',monospace";b.fillStyle="#7E90B0";b.textAlign="left";b.textBaseline="middle";
+  b.fillText("BBHS ARRIVAL STATION · CART DOCK",26,29);
+  /* screening zone tint + divider */
+  b.fillStyle="rgba(185,147,255,.045)";rrOn(b,1080,58,148,470,10);b.fill();
+  b.setLineDash([5,6]);b.strokeStyle="rgba(146,178,255,.18)";b.lineWidth=1;
+  b.beginPath();b.moveTo(1072,58);b.lineTo(1072,570);b.stroke();b.setLineDash([]);
+  /* walkway */
+  const wk=b.createLinearGradient(0,528,0,572);
+  wk.addColorStop(0,"#131E33");wk.addColorStop(1,"#0D1526");
+  rrOn(b,14,528,W-28,44,9);b.fillStyle=wk;b.fill();
+  b.strokeStyle="rgba(146,178,255,.1)";b.lineWidth=1;rrOn(b,14,528,W-28,44,9);b.stroke();
+  b.font="700 9.5px 'B612 Mono',monospace";b.fillStyle="#FFB627";b.textAlign="left";
+  b.fillText("ENTRY",26,550);
+  b.font="9px 'B612 Mono',monospace";b.fillStyle="#5F7192";
+  b.fillText("PASSENGER WALKWAY — FROM IMMIGRATION",84,550);
+  b.font="8.5px 'B612 Mono',monospace";
+  b.fillText("EARLIEST ARRIVALS WALK FARTHEST →",760,566);
+  /* vignette */
+  const vg=b.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.02);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.4)");
+  rrOn(b,0,0,W,H,12);b.fillStyle=vg;b.fill();
+}
+
+/* visible bag sync */
+function syncBags(){
+  for(const b of belts){
+    let onBelt=0;
+    for(const f of b.flights)onBelt+=Math.max(0,f.flushed-f.scrSent-f.claimed);
+    const targetVis=Math.min(24,onBelt);
+    while(b.vis.length<targetVis)b.vis.push({t:(0.02+b.vis.length*0.011)%1,c:BAGCOLS[Math.floor(rng()*BAGCOLS.length)]});
+    while(b.vis.length>targetVis){
+      let bi=0,best=1e9;
+      b.vis.forEach((g,i)=>{const d=Math.abs(g.t-0.62);if(d<best){best=d;bi=i}});
+      b.vis.splice(bi,1);
+    }
+  }
+  const sTarget=Math.min(13,Math.round(scrCount));
+  while(scrVis.length<sTarget)scrVis.push({t:rng()});
+  while(scrVis.length>sTarget)scrVis.pop();
+}
+function beltState(b){
+  if(!b.flights.length)return"IDLE";
+  const f=b.flights[0];
+  if(f.state==="ALLOC")return"ALLOC";
+  if(f.state==="LANDED")return"LANDED";
+  if(f.state==="FLUSH")return"FLUSH";
+  if(f.readyFired&&f.state!=="DONE")return"READY";
+  if(f.state==="CLAIM")return"CLAIM";
+  return"IDLE";
+}
+const stateCol={IDLE:"#5F7192",ALLOC:"#5FA9FF",LANDED:"#5FA9FF",FLUSH:"#FFB627",CLAIM:"#3BD79A",READY:"#FF9042"};
+const stateLbl={IDLE:"AVAILABLE",ALLOC:"ALLOCATED",LANDED:"LANDED",FLUSH:"FLUSHING",CLAIM:"CLAIMING",READY:"RELEASE"};
+
+function pill(x,y,txt,fg,bgc,size){
+  ctx.font="700 "+(size||9.5)+"px 'B612 Mono',monospace";
+  const w=ctx.measureText(txt).width+14;
+  rr(x-w/2,y-9,w,18,9);ctx.fillStyle=bgc;ctx.fill();
+  ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,x,y+0.5);
+}
+function drawBag(p,color){
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
+  ctx.fillStyle="rgba(0,0,0,.35)";rr(-5,-2.2,10,6.4,2);ctx.fill();     // soft shadow
+  ctx.fillStyle=color;rr(-5,-3.2,10,6.4,2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-4,-3,8,1.3);      // top highlight
+  ctx.restore();
+}
+let frameT=0;
+function draw(dtReal){
+  frameT+=dtReal;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(bg,0,0,W,H);
+
+  const moveSpd=RM?0:0.045*clamp(speed/30,0.4,1.6);
+
+  for(let i=1;i<=8;i++){
+    const b=beltOf(i),x0=BELT_X(i),cx=x0+56;
+    const st=beltState(b),col=stateCol[st];
+    const f=b.flights[0]||null,f2=b.flights[1]||null;
+
+    /* dock slot */
+    const docked=st==="FLUSH"||st==="LANDED";
+    if(docked){ctx.shadowColor=C["amber"];ctx.shadowBlur=st==="FLUSH"?14:6;}
+    ctx.fillStyle=docked?C["amber"]:"#1C2841";
+    rr(cx-16,18,32,14,4);ctx.fill();ctx.shadowBlur=0;
+    if(docked){ctx.fillStyle="#221A05";ctx.font="700 8px 'B612 Mono',monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("CART",cx,25.5);}
+
+    /* infeed chute */
+    if(f){
+      ctx.strokeStyle=st==="FLUSH"?C["amber"]:"rgba(146,178,255,.2)";ctx.lineWidth=st==="FLUSH"?2:1;
+      if(st==="FLUSH"&&!RM){ctx.setLineDash([3,5]);ctx.lineDashOffset=-frameT*40;}
+      ctx.beginPath();ctx.moveTo(cx-5,48);ctx.lineTo(cx-5,LOOP.t-6);ctx.moveTo(cx+5,48);ctx.lineTo(cx+5,LOOP.t-6);ctx.stroke();
+      ctx.setLineDash([]);ctx.lineDashOffset=0;
+      if(st==="FLUSH"&&!RM){                                   /* falling bags in the chute */
+        for(let k=0;k<3;k++){
+          const yy=52+((frameT*130+k*24)%(LOOP.t-58));
+          ctx.fillStyle=BAGCOLS[k%BAGCOLS.length];rr(cx-3.5,yy,7,5,1.5);ctx.fill();
+        }
+      }
+    }
+
+    /* belt plate label */
+    ctx.font="700 17px 'B612 Mono',monospace";ctx.fillStyle=st==="IDLE"?"#3E4D6B":C["ink"];
+    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("B"+i,x0+16,74);
+    ctx.shadowColor=col;ctx.shadowBlur=st==="IDLE"?0:8;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x0+58,74,4,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#3E4D6B";
+    ctx.fillText(i===8?"FARTHEST":i===1?"NEAREST":"",x0+68,74);
+
+    /* loop ring */
+    const track=ctx.createLinearGradient(0,LOOP.t,0,LOOP.b);
+    track.addColorStop(0,"#202D48");track.addColorStop(1,"#141E33");
+    ctx.lineWidth=15;ctx.strokeStyle=track;
+    rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle="rgba(146,178,255,.08)";
+    rr(x0+16,LOOP.t,80,LOOP.b-LOOP.t,LOOP.r);ctx.stroke();
+    if(st!=="IDLE"){ctx.shadowColor=col;ctx.shadowBlur=st==="FLUSH"?18:10;}
+    ctx.lineWidth=1.5;ctx.strokeStyle=st==="IDLE"?"rgba(146,178,255,.09)":col;
+    rr(x0+8,LOOP.t-8,96,LOOP.b-LOOP.t+16,LOOP.r+6);ctx.stroke();ctx.shadowBlur=0;
+
+    /* bags */
+    for(const g of b.vis){
+      g.t=(g.t+moveSpd*dtReal)%1;
+      drawBag(beltPts[i-1][Math.floor(g.t*NPTS)%NPTS],g.c);
+    }
+
+    /* center info plate */
+    ctx.textAlign="center";
+    if(!f){
+      ctx.font="700 12px 'B612',sans-serif";ctx.fillStyle="#3E4D6B";ctx.fillText("—",cx,268);
+      ctx.font="9px 'B612 Mono',monospace";ctx.fillText("AVAILABLE",cx,290);
+    }else{
+      rr(x0+26,196,60,186,9);ctx.fillStyle="rgba(5,9,17,.55)";ctx.fill();
+      const rem=Math.max(0,f.bags-f.claimed);
+      ctx.font="700 14px 'B612 Mono',monospace";ctx.fillStyle=C["ink"];ctx.fillText(f.code,cx,215);
+      ctx.font="9.5px 'B612',sans-serif";ctx.fillStyle=C["ink2"];ctx.fillText(f.origin.toUpperCase(),cx,233);
+      if(f.intl){ctx.font="8px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("INTL",cx,248);}
+      if(st==="ALLOC"||st==="LANDED"){
+        ctx.font="9.5px 'B612 Mono',monospace";ctx.fillStyle="#7E90B0";
+        ctx.fillText(st==="ALLOC"?("ETA "+fmt(eta(f))):"AT STAND",cx,278);
+      }else{
+        ctx.font="700 26px 'B612 Mono',monospace";ctx.fillStyle=st==="READY"?C["warn"]:C["ink"];
+        ctx.fillText(String(rem),cx,278);
+        ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#7E90B0";ctx.fillText("BAGS LEFT",cx,296);
+      }
+      pill(cx,326,stateLbl[st],st==="FLUSH"?"#221A05":col,st==="FLUSH"?C["amber"]:"rgba(255,255,255,.07)");
+      if(st==="FLUSH"){
+        ctx.font="9px 'B612 Mono',monospace";ctx.fillStyle=C["amber"];
+        ctx.fillText("CART "+Math.min(f.cartsDone+1,f.carts)+"/"+f.carts+" · <10 s",cx,350);
+      }
+      if(f.flagged>0&&f.scrSent>0){
+        ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];
+        ctx.fillText("⛨ "+f.scrSent+" → SCREEN",cx,st==="FLUSH"?368:350);
+      }
+      if(f2){
+        pill(cx,415,"NEXT "+f2.code,C["info"],"rgba(95,169,255,.13)",8.5);
+        ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#7E90B0";
+        ctx.fillText("ETA "+fmt(eta(f2)),cx,434);
+      }
+    }
+
+    /* crowd */
+    let crowd=0;
+    for(const g of b.flights)if(g.state==="CLAIM"||g.state==="FLUSH"){
+      const w2=clamp((simTime-claimStartOf(g))/claimDurOf(g),0,1);
+      crowd+=Math.round(14*Math.sin(Math.PI*w2));
+    }
+    crowd=clamp(crowd,0,15);
+    for(let k=0;k<crowd;k++){
+      const s=crowdSeed[i-1][k];
+      ctx.fillStyle="rgba(159,176,203,"+(0.35+s.c*0.4)+")";
+      ctx.beginPath();ctx.arc(x0+14+s.x*84,486+s.y*26,2.6,0,7);ctx.fill();
+    }
+  }
+
+  /* screening lane */
+  ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.font="700 15px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("⛨",1098,73);
+  ctx.font="700 11px 'B612 Mono',monospace";ctx.fillText("SCREEN",1118,74);
+  const strack=ctx.createLinearGradient(0,LOOP.t,0,LOOP.b);
+  strack.addColorStop(0,"#202D48");strack.addColorStop(1,"#141E33");
+  ctx.lineWidth=15;ctx.strokeStyle=strack;rr(1098,LOOP.t,108,LOOP.b-LOOP.t,18);ctx.stroke();
+  if(scrCount>0.5){ctx.shadowColor=C["scr"];ctx.shadowBlur=12;}
+  ctx.lineWidth=1.5;ctx.strokeStyle=scrCount>0.5?C["scr"]:"rgba(146,178,255,.09)";
+  rr(1090,LOOP.t-8,124,LOOP.b-LOOP.t+16,24);ctx.stroke();ctx.shadowBlur=0;
+  const moveS=RM?0:0.045*clamp(speed/30,0.4,1.6)*0.7;
+  for(const g of scrVis){
+    g.t=(g.t+moveS*dtReal)%1;
+    drawBag(scrPts[Math.floor(g.t*NPTS)%NPTS],C["scr"]);
+  }
+  ctx.textAlign="center";
+  rr(1122,240,60,84,9);ctx.fillStyle="rgba(5,9,17,.55)";ctx.fill();
+  ctx.font="700 24px 'B612 Mono',monospace";ctx.fillStyle=scrCount>0.5?C["ink"]:"#3E4D6B";
+  ctx.fillText(String(Math.round(scrCount)),1152,272);
+  ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle="#7E90B0";ctx.fillText("IN QUEUE",1152,292);
+  ctx.font="8px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("SECONDARY",1152,310);
+
+  /* walkway chevrons */
+  const chevOff=RM?0:(frameT*22)%26;
+  ctx.strokeStyle="rgba(255,182,39,.4)";ctx.lineWidth=1.6;
+  for(let x=340+chevOff;x<1040;x+=26){
+    ctx.beginPath();ctx.moveTo(x,543);ctx.lineTo(x+7,550);ctx.lineTo(x,557);ctx.stroke();
+  }
+}
+
+/* ---------------- canvas tooltip (mouse + touch) ---------------- */
+const tip=$("tip");
+function hallTip(clientX,clientY){
+  const r=cv.getBoundingClientRect();
+  const x=(clientX-r.left)*(W/r.width),y=(clientY-r.top)*(H/r.height);
+  let html=null;
+  if(y>56&&y<524){
+    if(x>=1080){html='<div class="tt">⛨ Screening lane</div>'
+      +'<div class="row"><span>Bags in queue</span><span>'+Math.round(scrCount)+'</span></div>'
+      +'<div class="row"><span>Diverted today</span><span>'+stats.scr+'</span></div>'
+      +'<div class="row"><span>Trigger</span><span>tag scan</span></div>';}
+    else{
+      const i=Math.floor((x-26)/128)+1;
+      if(i>=1&&i<=8&&x>=BELT_X(i)&&x<=BELT_X(i)+COLW){
+        const b=beltOf(i);
+        html='<div class="tt">Belt '+i+' · '+stateLbl[beltState(b)]+'</div>';
+        if(!b.flights.length)html+='<div class="row"><span>Status</span><span>free</span></div>';
+        for(const f of b.flights){
+          html+='<div class="row" style="margin-top:4px"><span><b style="color:var(--ink)">'+f.code+'</b> '+f.oc+(f.intl?' · INTL':'')+'</span><span>'+fmt(eta(f))+'</span></div>'
+          +'<div class="row"><span>Bags flushed / claimed</span><span>'+f.flushed+' / '+f.claimed+'</span></div>'
+          +'<div class="row"><span>Remaining on belt</span><span>'+Math.max(0,f.flushed-f.scrSent-f.claimed)+'</span></div>'
+          +(f.flagged?'<div class="row"><span>Screening diverts</span><span>'+f.scrSent+' / '+f.flagged+'</span></div>':'');
+        }
+        html+='<div class="row" style="margin-top:4px"><span>Release threshold</span><span>&lt;'+settings.threshold+' bags</span></div>';
+      }
+    }
+  }
+  if(html){tip.innerHTML=html;tip.style.display="block";
+    tip.style.left=Math.min(clientX+14,innerWidth-300)+"px";
+    tip.style.top=Math.min(clientY+14,innerHeight-170)+"px";}
+  else tip.style.display="none";
+}
+cv.addEventListener("mousemove",e=>hallTip(e.clientX,e.clientY));
+cv.addEventListener("click",e=>hallTip(e.clientX,e.clientY));
+cv.addEventListener("mouseleave",()=>tip.style.display="none");
+document.addEventListener("touchstart",e=>{if(!cv.contains(e.target))tip.style.display="none"},{passive:true});
+
+/* ---------------- DOM: KPIs / board ---------------- */
+const nf=new Intl.NumberFormat("en-IN");
+function renderKpis(){
+  $("kBags").textContent=nf.format(stats.bags);
+  $("kLifts").textContent=nf.format(stats.lifts);
+  $("kFirst").firstChild.textContent=stats.firstN?(stats.firstSum/stats.firstN).toFixed(1):"9.8";
+  const act=belts.filter(b=>b.flights.length).length;
+  $("kBelts").firstChild.textContent=act;
+  $("kBeltsSub").textContent=act>=7?"near capacity — AI watching":"headroom available";
+  $("kScr").textContent=nf.format(stats.scr);
+  $("kCross").textContent=nf.format(stats.cross);
+}
+function stChip(f){
+  if(f.state==="SCHED")return'<span class="st sched"><i></i>Sched</span>';
+  if(f.state==="ALLOC")return'<span class="st expct"><i></i>Expected</span>';
+  if(f.state==="LANDED")return'<span class="st land"><i></i>Landed</span>';
+  if(f.state==="FLUSH")return'<span class="st land"><i></i>Flushing</span>';
+  if(f.state==="CLAIM")return f.readyFired?'<span class="st ready"><i></i>Release</span>':'<span class="st belt"><i></i>At belt</span>';
+  return'<span class="st done"><i></i>Complete</span>';
+}
+function renderBoard(){
+  const rows=flights.slice().sort((a,b)=>eta(a)-eta(b));
+  $("arrBody").innerHTML=rows.map(f=>{
+    const d=f.delay?('<span class="delta '+(f.delay>0?'late':'early')+'">'+(f.delay>0?'+':'−')+Math.abs(f.delay)+'′</span>'):'';
+    return'<tr><td class="mono">'+fmt(eta(f))+' '+d+'</td>'
+      +'<td><span class="fcode">'+f.code+'</span>'+(f.intl?'<span class="fintl">INTL</span>':'')+'</td>'
+      +'<td>'+f.oc+'</td>'
+      +'<td>'+(f.belt?('<span class="beltbadge'+((f.state!=="DONE"&&f.state!=="SCHED")?' on':'')+'">B'+f.belt+'</span>'):'<span style="color:var(--ink3)">—</span>')+'</td>'
+      +'<td class="mono">'+f.bags+'</td><td>'+stChip(f)+'</td></tr>';
+  }).join("");
+}
+
+/* ---------------- charts (hand-built SVG) ---------------- */
+function chartBph(){
+  const hn=Math.floor(simTime/60);
+  const h0=Math.max(5,hn-7);
+  const hours=[];for(let h=h0;h<=hn;h++)hours.push(h);
+  const max=Math.max(500,...hours.map(h=>bagsPerHour[h]||0));
+  const w=372,h=190,px=34,pt=14,pb=26,cw=(w-px-8)/hours.length;
+  let s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Bags handled per hour">'
+   +'<defs><linearGradient id="gAmb" x1="0" y1="0" x2="0" y2="1">'
+   +'<stop offset="0" stop-color="#FFD34D"/><stop offset="1" stop-color="#CC8A00"/></linearGradient>'
+   +'<linearGradient id="gAmbD" x1="0" y1="0" x2="0" y2="1">'
+   +'<stop offset="0" stop-color="rgba(255,182,39,.55)"/><stop offset="1" stop-color="rgba(204,138,0,.35)"/></linearGradient></defs>';
+  for(let g=0;g<=2;g++){const y=pt+(h-pt-pb)*g/2;
+    s+='<line class="grid" x1="'+px+'" y1="'+y+'" x2="'+(w-6)+'" y2="'+y+'"/>'
+     +'<text x="'+(px-5)+'" y="'+(y+3)+'" text-anchor="end">'+Math.round(max*(1-g/2))+'</text>';}
+  hours.forEach((hr,i)=>{
+    const v=bagsPerHour[hr]||0,bh=(h-pt-pb)*v/max;
+    const x=px+i*cw+2,bw=cw-4,y=h-pb-bh;
+    const cur=hr===hn;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+Math.max(0,bh)+'" rx="3" fill="url(#'+(cur?'gAmb':'gAmbD')+')" data-tip="'
+      +String(hr%24).padStart(2,"0")+':00–'+String((hr+1)%24).padStart(2,"0")+':00|'+v+' bags'+(cur?' (in progress)':'')+'"/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(h-9)+'" text-anchor="middle">'+String(hr%24).padStart(2,"0")+'</text>';
+    if(cur&&v>0)s+='<text class="dlh" x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle">'+v+'</text>';
+  });
+  s+='<line class="axis" x1="'+px+'" y1="'+(h-pb)+'" x2="'+(w-6)+'" y2="'+(h-pb)+'"/></svg>';
+  $("chBph").innerHTML=s;
+}
+function chartUtil(){
+  const denom=Math.max(30,simTime-300);
+  const w=372,h=190,pl=34,pr=40,rt=8;
+  const rows=belts.map(b=>({id:b.id,v:clamp(utilMins[b.id]/denom,0,1)}));
+  const rh=(h-rt-8)/8;
+  let s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Belt utilisation">'
+   +'<defs><linearGradient id="gBlu" x1="0" y1="0" x2="1" y2="0">'
+   +'<stop offset="0" stop-color="rgba(95,169,255,.45)"/><stop offset="1" stop-color="#5FA9FF"/></linearGradient></defs>';
+  rows.forEach((r,i)=>{
+    const y=rt+i*rh,bw=(w-pl-pr)*r.v;
+    const busy=beltOf(r.id).flights.length>0;
+    s+='<text x="'+(pl-6)+'" y="'+(y+rh/2+3)+'" text-anchor="end" class="'+(busy?'dlh':'')+'">B'+r.id+'</text>'
+     +'<rect x="'+pl+'" y="'+(y+3)+'" width="'+(w-pl-pr)+'" height="'+(rh-8)+'" rx="4" fill="rgba(255,255,255,.045)"/>'
+     +'<rect x="'+pl+'" y="'+(y+3)+'" width="'+Math.max(2,bw)+'" height="'+(rh-8)+'" rx="4" fill="url(#gBlu)" data-tip="Belt '+r.id+'|'+Math.round(r.v*100)+'% occupied since 05:00"/>'
+     +'<text class="dl" x="'+(pl+(w-pl-pr)+6)+'" y="'+(y+rh/2+3)+'">'+Math.round(r.v*100)+'%</text>';
+  });
+  s+='</svg>';
+  $("chUtil").innerHTML=s;
+}
+function chartFirst(){
+  const recs=firstBagRecs.slice(-12);
+  const w=372,h=190,pl=30,pr=10,pt=16,pb=30;
+  const maxV=Math.max(14,...recs.map(r=>r.v))+1;
+  const X=i=>pl+(w-pl-pr)*(recs.length===1?0.5:i/(recs.length-1));
+  const Y=v=>pt+(h-pt-pb)*(1-v/maxV);
+  let s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="First bag delivery times">'
+   +'<defs><linearGradient id="gGrn" x1="0" y1="0" x2="0" y2="1">'
+   +'<stop offset="0" stop-color="rgba(59,215,154,.28)"/><stop offset="1" stop-color="rgba(59,215,154,0)"/></linearGradient></defs>';
+  for(const g of[0,5,10])if(g<maxV)s+='<line class="grid" x1="'+pl+'" y1="'+Y(g)+'" x2="'+(w-pr)+'" y2="'+Y(g)+'"/><text x="'+(pl-5)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>';
+  s+='<line x1="'+pl+'" y1="'+Y(10)+'" x2="'+(w-pr)+'" y2="'+Y(10)+'" stroke="#FFB627" stroke-width="1.4" stroke-dasharray="5 4"/>'
+   +'<text x="'+(w-pr)+'" y="'+(Y(10)-5)+'" text-anchor="end" style="fill:#FFB627">TARGET 10</text>';
+  let path="";recs.forEach((r,i)=>{path+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(r.v).toFixed(1)+" ";});
+  if(recs.length>1){
+    s+='<path d="'+path+'L'+X(recs.length-1).toFixed(1)+' '+Y(0)+' L'+X(0).toFixed(1)+' '+Y(0)+' Z" fill="url(#gGrn)"/>';
+  }
+  s+='<path d="'+path+'" fill="none" stroke="#3BD79A" stroke-width="2" stroke-linejoin="round"/>';
+  recs.forEach((r,i)=>{
+    const last=i===recs.length-1;
+    s+='<circle cx="'+X(i)+'" cy="'+Y(r.v)+'" r="'+(last?5:3.5)+'" fill="'+(r.v<=10?"#3BD79A":"#FF9042")+'" stroke="#0C1322" stroke-width="2" data-tip="'+r.c+'|first bag in '+r.v.toFixed(1)+' min"/>';
+    if(last)s+='<text class="dlh" x="'+X(i)+'" y="'+(Y(r.v)-9)+'" text-anchor="middle">'+r.v.toFixed(1)+'</text>';
+  });
+  s+='<text x="'+((pl+w-pr)/2)+'" y="'+(h-8)+'" text-anchor="middle">RECENT FLIGHTS →</text></svg>';
+  $("chFirst").innerHTML=s;
+}
+for(const id of["chBph","chUtil","chFirst"]){
+  const el=$(id);
+  el.addEventListener("mousemove",e=>{
+    const t=e.target.closest("[data-tip]");
+    if(!t){tip.style.display="none";return;}
+    const[a,b]=t.getAttribute("data-tip").split("|");
+    tip.innerHTML='<div class="tt">'+a+'</div>'+b;
+    tip.style.display="block";
+    tip.style.left=Math.min(e.clientX+14,innerWidth-240)+"px";
+    tip.style.top=(e.clientY+14)+"px";
+  });
+  el.addEventListener("mouseleave",()=>tip.style.display="none");
+}
+
+/* ---------------- controls ---------------- */
+const spBtns=[["sp0",0],["sp1",12],["sp2",30],["sp3",120]];
+for(const[id,v]of spBtns)$(id).onclick=()=>{
+  speed=v;
+  for(const[jd,jv]of spBtns)$(jd).setAttribute("aria-pressed",String(jv===v));
+};
+$("thrSlide").oninput=e=>{
+  settings.threshold=+e.target.value;
+  $("thrVal").textContent=settings.threshold+" bags";
+  $("thrEcho").textContent=settings.threshold;
+};
+$("thrSlide").onchange=()=>ev("sys","Belt-release threshold set to <b>"+settings.threshold+" bags</b>");
+$("scrSlide").oninput=e=>{
+  settings.scrRate=+e.target.value/100;
+  $("scrVal").textContent=e.target.value+"%";
+};
+$("scrSlide").onchange=()=>ev("sys","Screening divert rate set to <b>"+Math.round(settings.scrRate*100)+"%</b>");
+
+/* ---------------- boot: fast-forward, then live loop ---------------- */
+(function fastForward(){
+  const step=1/6;
+  while(simTime<SIM_START){simTime+=step;update();}
+  ffDone=true;
+  ev("sys","<b>Arrival Command online</b> — supervising 8 belts + screening lane, AMD arrivals");
+})();
+syncBags();renderKpis();renderBoard();chartBph();chartUtil();chartFirst();refreshAiEmpty();
+
+let acc=0;
+function loop(ts){
+  if(lastRAF==null)lastRAF=ts;
+  const dtReal=Math.min(0.1,(ts-lastRAF)/1000);lastRAF=ts;
+  if(speed>0){
+    simTime+=dtReal*speed/60;
+    update();
+  }
+  syncBags();
+  draw(dtReal);
+  $("clock").textContent=fmtS(simTime);
+  acc+=dtReal;
+  if(acc>0.5){acc=0;renderKpis();renderBoard();chartBph();chartUtil();chartFirst();}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
