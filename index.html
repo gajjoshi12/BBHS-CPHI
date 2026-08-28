@@ -1020,6 +1020,25 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
         <div class="perfwrap"><table class="perf" id="perfTable"></table></div>
       </div>
     </section>
+    <section class="card" id="supExplorer" aria-label="Flight operations explorer" style="margin-top:15px">
+      <div class="card-h"><h2>Flight operations explorer</h2>
+        <span class="hint" id="xSum">&nbsp;</span>
+        <span class="xbtns">
+          <button class="btn" id="xCsv" title="Download filtered flights as CSV">⬇ CSV</button>
+          <button class="btn" id="xJson" title="Download filtered flights as JSON">⬇ JSON</button>
+          <button class="btn primary" id="xPrint" title="Print a full supervisor report (save as PDF)">🖨 Report</button>
+        </span></div>
+      <div class="xfilters">
+        <input type="text" id="xQ" placeholder="🔍 search flight, airline, origin…">
+        <select id="xAl"><option value="ALL">All airlines</option></select>
+        <select id="xBelt"><option value="ALL">All belts</option></select>
+        <select id="xSt"><option value="ALL">All statuses</option></select>
+        <select id="xTy"><option value="ALL">All types</option><option value="DOM">Domestic</option><option value="INTL">International</option></select>
+        <select id="xSort"><option value="eta">Sort · ETA</option><option value="bags">Sort · most bags</option><option value="delay">Sort · biggest delay</option><option value="claim">Sort · claim progress</option></select>
+        <button class="btn" id="xReset">Reset</button>
+      </div>
+      <div class="xwrap"><table class="xtable" id="xTable"></table></div>
+    </section>
   </div><!-- /view-sup -->
 
   <!-- ================= REPORTS VIEW ================= -->
@@ -1041,6 +1060,31 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
         <div class="card-b" style="overflow-x:auto"><table class="rep" id="repTable"></table></div>
       </section>
     </div>
+    <section class="card" id="repStudio" aria-label="Report studio" style="margin-top:15px">
+      <div class="card-h"><h2>Report studio — build &amp; export</h2>
+        <span class="hint" id="rsHint">&nbsp;</span>
+        <span class="xbtns">
+          <button class="btn" id="rsCsv" title="Download this breakdown as CSV">⬇ CSV</button>
+          <button class="btn" id="rsJson" title="Download this breakdown as JSON">⬇ JSON</button>
+          <button class="btn primary" id="rsPrint" title="Print the full performance report (save as PDF)">🖨 Report</button>
+        </span></div>
+      <div class="xfilters">
+        <select id="rsGroup">
+          <option value="airline">Break down · by airline</option>
+          <option value="belt">Break down · by belt</option>
+          <option value="hour">Break down · by hour</option>
+          <option value="month">Break down · by month</option>
+        </select>
+        <select id="rsMetric">
+          <option value="bags">Chart · bags</option>
+          <option value="flights">Chart · flights</option>
+          <option value="delay">Chart · avg delay (min)</option>
+        </select>
+      </div>
+      <div class="rsstrip" id="rsStrip"></div>
+      <div class="rschart" id="rsChart"></div>
+      <div class="xwrap" style="max-height:340px"><table class="xtable" id="rsTable"></table></div>
+    </section>
   </div><!-- /view-rep -->
 
   <!-- ════════════════ ITS · IntelligentTrack Systems (smart trolleys) ════════════════ -->
@@ -4527,6 +4571,422 @@ function itsLoop(ts){
   uiAcc+=dt;if(uiAcc>0.4){uiAcc=0;renderUI();}
 }
 requestAnimationFrame(itsLoop);
+})();
+</script>
+
+<style>
+/* ============ explorer / report studio ============ */
+.xbtns{display:flex;gap:6px;margin-left:10px;flex:none}
+.xbtns .btn{font-size:11px;padding:6px 11px}
+.xfilters{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line-soft);background:var(--panel)}
+.xfilters input[type=text]{flex:1 1 200px;min-width:160px;font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+.xfilters select{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 9px;max-width:180px}
+.xfilters input:focus-visible,.xfilters select:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.xwrap{max-height:420px;overflow:auto}
+.xtable{width:100%;border-collapse:collapse;font-size:12px}
+.xtable th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--ink3);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.xtable td{padding:7px 10px;border-bottom:1px solid var(--line-soft);color:var(--ink2);white-space:nowrap}
+.xtable td.mono,.xtable td b{font-family:var(--mono)}
+.xtable tr:hover td{background:var(--raised)}
+.stchip{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;border-radius:6px;padding:1.5px 7px;letter-spacing:.05em}
+.st-SCHED{background:rgba(130,146,169,.16);color:var(--ink3)} .st-LANDED{background:var(--info-dim);color:var(--info)}
+.st-FLUSH{background:var(--amber-dim);color:var(--amber-deep)} .st-CLAIM{background:var(--good-dim);color:var(--good)}
+.st-DONE{background:rgba(130,146,169,.13);color:var(--ink3)} .st-DEF{background:var(--scr-dim);color:var(--scr)}
+.dly-p{color:var(--crit);font-weight:700}.dly-m{color:var(--good);font-weight:700}
+.claimbar{display:inline-block;width:64px;height:6px;border-radius:4px;background:rgba(23,43,77,.1);vertical-align:middle;overflow:hidden}
+.claimbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--good),#4CC79A)}
+html.dark .claimbar{background:rgba(255,255,255,.1)}
+.rsstrip{display:flex;flex-wrap:wrap;gap:10px;padding:13px 18px 3px}
+.rsstrip .pill{background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:8px 13px;font-size:11px;color:var(--ink3)}
+.rsstrip .pill b{display:block;font-family:var(--mono);font-size:16px;color:var(--ink)}
+.rschart{padding:10px 18px 14px;display:flex;flex-direction:column;gap:5px}
+.rschart .brow{display:grid;grid-template-columns:92px 1fr 74px;gap:9px;align-items:center;font-size:11px}
+.rschart .brow .bl{font-family:var(--mono);font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rschart .brow .bt{height:13px;border-radius:5px;background:rgba(23,43,77,.07);overflow:hidden}
+html.dark .rschart .brow .bt{background:rgba(255,255,255,.07)}
+.rschart .brow .bt i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--amber),var(--amber-hi));transition:width .4s}
+.rschart .brow .bv{font-family:var(--mono);font-weight:700;color:var(--ink);text-align:right}
+@media(max-width:760px){.xbtns{margin-left:auto}.xfilters select{max-width:none;flex:1 1 46%}}
+
+/* ============ SideKick robot + tour ============ */
+.skbot{position:relative;width:56px;height:64px;flex:none}
+.skbot .b-ant{position:absolute;left:26px;top:2px;width:3px;height:10px;background:#9DB4D6;border-radius:2px}
+.skbot .b-tip{position:absolute;left:23px;top:-4px;width:9px;height:9px;border-radius:50%;background:#FFB627;box-shadow:0 0 10px #FFB627;animation:sktip 1.6s infinite}
+.skbot .b-head{position:absolute;left:6px;top:11px;width:44px;height:32px;border-radius:14px;background:linear-gradient(180deg,#F4F8FF,#C9D8F0);box-shadow:inset 0 -3px 6px rgba(60,90,140,.3),0 4px 10px rgba(10,20,40,.3)}
+.skbot .b-visor{position:absolute;left:11px;top:18px;width:34px;height:16px;border-radius:9px;background:#0E1B30}
+.skbot .b-eye{position:absolute;top:23px;width:7px;height:7px;border-radius:50%;background:#38E1FF;box-shadow:0 0 7px #38E1FF;animation:skblink 4.2s infinite}
+.skbot .b-eye.l{left:17px}.skbot .b-eye.r{left:32px}
+.skbot .b-cheek{position:absolute;top:31px;width:5px;height:3px;border-radius:50%;background:rgba(255,130,150,.65)}
+.skbot .b-cheek.l{left:12px}.skbot .b-cheek.r{left:39px}
+.skbot .b-body{position:absolute;left:12px;top:45px;width:32px;height:17px;border-radius:9px;background:linear-gradient(180deg,#5B96F7,#2E6FE0);box-shadow:0 3px 8px rgba(20,50,120,.35)}
+.skbot .b-badge{position:absolute;left:0;right:0;top:49px;text-align:center;font:800 6.5px Archivo,sans-serif;color:#FFF;letter-spacing:.12em}
+.skbot .b-arm{position:absolute;top:46px;width:5px;height:13px;border-radius:3px;background:#C9D8F0}
+.skbot .b-arm.l{left:5px;transform-origin:top center;animation:skwave 1.9s ease-in-out infinite}
+.skbot .b-arm.r{right:5px}
+@keyframes skwave{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-62deg)}}
+@keyframes skblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@keyframes sktip{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes skfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#skLaunch{position:fixed;left:16px;bottom:16px;z-index:89;display:flex;align-items:center;gap:9px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 16px 5px 6px;
+  box-shadow:0 10px 28px rgba(23,43,77,.28);transition:transform .15s}
+#skLaunch:hover{transform:translateY(-2px)}
+#skLaunch .skbot{transform:scale(.62);margin:-11px -8px -13px -6px;animation:skfloat 3s ease-in-out infinite}
+#skLaunch .sklab{font-family:var(--disp);font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink)}
+#skLaunch .sklab span{display:block;font-family:var(--mono);font-size:9px;font-weight:400;color:var(--ink3);letter-spacing:.04em}
+html.dark #skLaunch{background:#101B30;border-color:#24344F}
+#skSpot{position:fixed;z-index:400;border-radius:14px;pointer-events:none;transition:all .45s cubic-bezier(.4,.1,.2,1);
+  box-shadow:0 0 0 9999px rgba(6,11,22,.62),0 0 0 3px rgba(255,182,39,.9),0 0 26px rgba(255,182,39,.55)}
+#skCard{position:fixed;z-index:401;width:min(360px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;box-shadow:0 24px 60px rgba(5,10,20,.5);transition:left .45s cubic-bezier(.4,.1,.2,1),top .45s cubic-bezier(.4,.1,.2,1);overflow:hidden}
+#skCard::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--amber-hi),var(--amber),#38E1FF)}
+.skhead{display:flex;align-items:center;gap:6px;padding:10px 16px 0}
+.skhead .skbot{transform:scale(.78);margin:-6px 0 -8px -6px;animation:skfloat 3s ease-in-out infinite}
+.skhead .nm{font-family:var(--disp);font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.skhead .nm span{display:block;font-family:var(--mono);font-size:9px;font-weight:400;color:var(--ink3)}
+.skhead .stepno{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--amber-deep);font-weight:700;background:var(--amber-dim);border-radius:999px;padding:3px 10px}
+#skTitle{font-family:var(--disp);font-size:15.5px;font-weight:800;color:var(--ink);padding:10px 18px 0}
+#skText{font-size:12.5px;line-height:1.62;color:var(--ink2);padding:7px 18px 4px;min-height:76px}
+#skText b{color:var(--ink)}#skText .ins{color:var(--amber-deep);font-weight:700}
+.skdots{display:flex;gap:4px;padding:4px 18px 0}
+.skdots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+.skdots i.on{background:var(--amber);transform:scale(1.25)}
+.skctl{display:flex;align-items:center;gap:8px;padding:12px 18px 15px}
+.skctl .btn{font-size:12px}
+.skctl .next{margin-left:auto;padding:8px 22px}
+.skctl .skip{font-size:11px;color:var(--ink3);cursor:pointer;text-decoration:underline;background:none;border:0}
+html.dark #skCard{background:#101B30;border-color:#24344F}
+@media(max-width:640px){
+  #skLaunch .sklab span{display:none}
+  #skLaunch{bottom:12px;left:12px;padding:4px 13px 4px 5px}
+  #skCard{width:calc(100vw - 16px);border-radius:16px 16px 14px 14px}
+  #skTitle{font-size:14.5px;padding:8px 15px 0}
+  #skText{font-size:12px;padding:6px 15px 3px;min-height:58px}
+  .skctl{padding:10px 14px 12px}
+  .skctl .next{padding:8px 18px}
+  .skdots{display:none}
+}
+</style>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════
+   CPHI console extras — supervisor explorer, report studio, exports
+   + SideKick, the robot tour guide. Self-contained add-on.
+   ════════════════════════════════════════════════════════════════ */
+(()=>{
+const g=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+/* ═══════════ exports ═══════════ */
+function dlBlob(name,text,mime){
+  const b=new Blob([text],{type:mime});const a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("⬇ <b>"+name+"</b> downloaded.","good");
+}
+function dlCSV(name,rows){
+  dlBlob(name,"﻿"+rows.map(r=>r.map(v=>{v=String(v==null?"":v);
+    return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+}
+function printDoc(title,body){
+  const w=window.open("","_blank","width=940,height=760");
+  if(!w){toast("⚠ <b>Pop-up blocked.</b> Allow pop-ups to print reports.","warn");return;}
+  w.document.write('<html><head><title>'+esc(title)+'</title><style>'
+    +'body{font-family:Segoe UI,Arial,sans-serif;color:#182A46;margin:34px;font-size:12.5px}'
+    +'h1{font-size:20px;margin:0}h1 em{font-style:normal;color:#1D50B8}'
+    +'.sub{color:#667;font-size:11px;margin:3px 0 4px}'
+    +'h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#1D50B8;border-bottom:2px solid #E3E9F2;padding-bottom:4px;margin:24px 0 8px}'
+    +'table{width:100%;border-collapse:collapse;font-size:11.5px}'
+    +'th{background:#F0F4FA;text-align:left;padding:6px 8px;border:1px solid #D5DEEA;font-size:10px;text-transform:uppercase;letter-spacing:.06em}'
+    +'td{padding:5px 8px;border:1px solid #E3E9F2}'
+    +'.kgrid{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}'
+    +'.k{border:1px solid #E3E9F2;border-radius:8px;padding:8px 14px;min-width:120px}'
+    +'.k b{display:block;font-size:17px}.k span{font-size:10px;color:#667;text-transform:uppercase;letter-spacing:.06em}'
+    +'.foot{margin-top:28px;font-size:10px;color:#889}'
+    +'@media print{body{margin:12mm}}'
+    +'</style></head><body>'+body
+    +'<div class="foot">Generated by CPHI Arrival Command · '+new Date().toLocaleString()+' · simulated + live data</div>'
+    +'<scr'+'ipt>window.onload=function(){window.print()}</scr'+'ipt></body></html>');
+  w.document.close();
+}
+const repHead=sub=>'<h1>CPHI <em>Arrival Command</em></h1><div class="sub">'+esc(sub)+' · '
+  +esc(AIRPORTS[cfg.airport]?AIRPORTS[cfg.airport].name+" · "+cfg.airport:cfg.airport)+' · sim clock '+fmt(simTime)+'</div>';
+
+/* ═══════════ supervisor: flight operations explorer ═══════════ */
+const xst={q:"",al:"ALL",belt:"ALL",st:"ALL",ty:"ALL",sort:"eta"};
+let xOptKey="";
+function xSync(){
+  const als=[...new Set(flights.map(f=>f.al))].sort();
+  const sts=[...new Set(flights.map(f=>f.state))];
+  const key=als.join(",")+"|"+sts.join(",")+"|"+NB;
+  if(key===xOptKey)return;xOptKey=key;
+  g("xAl").innerHTML='<option value="ALL">All airlines</option>'+als.map(a=>'<option>'+esc(a)+'</option>').join("");
+  g("xBelt").innerHTML='<option value="ALL">All belts</option>'+belts.map(b=>'<option value="'+b.id+'">Belt '+b.id+'</option>').join("");
+  g("xSt").innerHTML='<option value="ALL">All statuses</option>'+sts.map(s=>'<option>'+esc(s)+'</option>').join("");
+  g("xAl").value=xst.al;g("xBelt").value=xst.belt;g("xSt").value=xst.st;
+}
+function xRows(){
+  let a=flights.slice();
+  const q=xst.q.trim().toLowerCase();
+  if(q)a=a.filter(f=>(f.code+" "+f.al+" "+f.origin+" "+f.oc).toLowerCase().includes(q));
+  if(xst.al!=="ALL")a=a.filter(f=>f.al===xst.al);
+  if(xst.belt!=="ALL")a=a.filter(f=>String(f.belt)===xst.belt);
+  if(xst.st!=="ALL")a=a.filter(f=>f.state===xst.st);
+  if(xst.ty!=="ALL")a=a.filter(f=>xst.ty==="INTL"?f.intl:!f.intl);
+  const pct=f=>f.bags?f.claimed/f.bags:0;
+  a.sort((p,r)=>xst.sort==="bags"?r.bags-p.bags:xst.sort==="delay"?r.delay-p.delay:xst.sort==="claim"?pct(r)-pct(p):eta(p)-eta(r));
+  return a;
+}
+function renderX(){
+  if(!g("xTable"))return;
+  xSync();
+  const rows=xRows();
+  let h='<thead><tr><th>Flight</th><th>Airline</th><th>Origin</th><th>ETA</th><th>Delay</th><th>Belt</th><th>Status</th><th>Bags</th><th>Claimed</th><th>First bag</th><th>Screened</th></tr></thead><tbody>';
+  for(const f of rows){
+    const p=f.bags?Math.round(100*f.claimed/f.bags):0;
+    const stc=/^(SCHED|LANDED|FLUSH|CLAIM|DONE)$/.test(f.state)?f.state:"DEF";
+    h+='<tr><td><b>'+esc(f.code)+'</b>'+(f.intl?' <span title="international" style="font-size:10px">🌐</span>':'')+'</td>'
+      +'<td>'+esc(f.al)+'</td><td>'+esc(f.origin)+' <span style="color:var(--ink3);font-family:var(--mono);font-size:10px">'+esc(f.oc)+'</span></td>'
+      +'<td class="mono">'+fmt(eta(f))+'</td>'
+      +'<td>'+(f.delay>0?'<span class="dly-p">+'+f.delay+'′</span>':f.delay<0?'<span class="dly-m">−'+(-f.delay)+'′</span>':'<span style="color:var(--ink3)">on time</span>')+'</td>'
+      +'<td class="mono">'+(f.belt?'B'+f.belt:'—')+'</td>'
+      +'<td><span class="stchip st-'+stc+'">'+esc(f.state)+'</span></td>'
+      +'<td class="mono">'+f.bags+'</td>'
+      +'<td><span class="claimbar"><i style="width:'+p+'%"></i></span> <span class="mono" style="font-size:10.5px">'+p+'%</span></td>'
+      +'<td class="mono">'+(f.firstBag!=null?fmt(f.firstBag):'—')+'</td>'
+      +'<td class="mono">'+(f.scrSent||0)+'</td></tr>';
+  }
+  if(!rows.length)h+='<tr><td colspan="11" style="text-align:center;color:var(--ink3);padding:22px">No flights match these filters</td></tr>';
+  g("xTable").innerHTML=h+'</tbody>';
+  const tb=rows.reduce((s,f)=>s+f.bags,0),ni=rows.filter(f=>f.intl).length;
+  const ad=rows.length?rows.reduce((s,f)=>s+f.delay,0)/rows.length:0;
+  g("xSum").textContent=rows.length+" of "+flights.length+" flights · "+nf.format(tb)+" bags · "+ni+" intl · avg delay "+(ad>=0?"+":"")+ad.toFixed(0)+"′";
+}
+function xData(){return xRows().map(f=>({flight:f.code,airline:f.al,origin:f.origin,iata:f.oc,eta:fmt(eta(f)),
+  delay_min:f.delay,belt:f.belt||"",status:f.state,type:f.intl?"INTL":"DOM",bags:f.bags,claimed:f.claimed,
+  first_bag:f.firstBag!=null?fmt(f.firstBag):"",screened:f.scrSent||0}));}
+g("xCsv").onclick=()=>{const d=xData();dlCSV("cphi-flights-"+cfg.airport+".csv",[Object.keys(d[0]||{flight:1}),...d.map(o=>Object.values(o))]);};
+g("xJson").onclick=()=>dlBlob("cphi-flights-"+cfg.airport+".json",JSON.stringify(xData(),null,2),"application/json");
+g("xPrint").onclick=()=>{
+  const m=supMetrics(),d=xData();
+  let b=repHead("Supervisor daily report");
+  b+='<h2>Key metrics</h2><div class="kgrid">'
+    +'<div class="k"><b>'+nf.format(stats.bags)+'</b><span>bags handled</span></div>'
+    +'<div class="k"><b>'+m.clear.toFixed(1)+' min</b><span>avg clearance</span></div>'
+    +'<div class="k"><b>'+m.uptime.toFixed(1)+'%</b><span>belt uptime</span></div>'
+    +'<div class="k"><b>'+m.overlap.toFixed(1)+'%</b><span>overlap</span></div>'
+    +'<div class="k"><b>'+m.cross.toFixed(1)+'%</b><span>crossover</span></div>'
+    +'<div class="k"><b>'+alerts.filter(a=>a.open).length+'</b><span>open transit alerts</span></div>'
+    +'<div class="k"><b>'+unclaimed.length+'</b><span>unclaimed bags now</span></div></div>';
+  b+='<h2>Flights ('+d.length+' · filtered view)</h2><table><tr>'+Object.keys(d[0]||{}).map(k=>'<th>'+esc(k.replace(/_/g," "))+'</th>').join("")+'</tr>'
+    +d.map(o=>'<tr>'+Object.values(o).map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</table>';
+  b+='<h2>Unclaimed baggage</h2><table><tr><th>Tag</th><th>Flight</th><th>Belt</th><th>Waiting (min)</th></tr>'
+    +(unclaimed.map(u=>'<tr><td>'+esc(u.tag)+'</td><td>'+esc(u.code)+'</td><td>B'+u.belt+'</td><td>'+Math.max(0,Math.round(simTime-u.since))+'</td></tr>').join("")||'<tr><td colspan="4">none 🎉</td></tr>')+'</table>';
+  b+='<h2>Transit alerts</h2><table><tr><th>Passenger</th><th>Onward</th><th>Destination</th><th>Belt</th><th>Status</th></tr>'
+    +(alerts.slice(0,20).map(a=>'<tr><td>'+esc(a.tr.pax)+'</td><td>'+esc(a.tr.onward)+'</td><td>'+esc(a.tr.dest)+'</td><td>B'+a.tr.belt+'</td><td>'+(a.open?"OPEN":"resolved")+'</td></tr>').join("")||'<tr><td colspan="5">none</td></tr>')+'</table>';
+  printDoc("CPHI supervisor report",b);
+};
+g("xReset").onclick=()=>{xst.q="";xst.al=xst.belt=xst.st=xst.ty="ALL";xst.sort="eta";
+  g("xQ").value="";g("xAl").value="ALL";g("xBelt").value="ALL";g("xSt").value="ALL";g("xTy").value="ALL";g("xSort").value="eta";renderX();};
+g("xQ").oninput=e=>{xst.q=e.target.value;renderX();};
+[["xAl","al"],["xBelt","belt"],["xSt","st"],["xTy","ty"],["xSort","sort"]].forEach(([id,k])=>{g(id).onchange=e=>{xst[k]=e.target.value;renderX();};});
+
+/* ═══════════ reports: report studio ═══════════ */
+const rst={group:"airline",metric:"bags"};
+function rsData(){
+  if(rst.group==="month")return monthlyRows().map(r=>({label:r.m+(r.cur?" · live":""),bags:r.bags,flights:"",delay:"",
+    clearance:r.clear.toFixed(1),missing_pct:r.unclaimedPct.toFixed(2),overlap_pct:r.overlap.toFixed(1),
+    crossover_pct:r.cross.toFixed(1),uptime_pct:r.uptime.toFixed(1),score:r.score}));
+  if(rst.group==="hour"){
+    const out=[];for(const h of Object.keys(bagsPerHour).sort((a,b)=>a-b))
+      out.push({label:String(h).padStart(2,"0")+":00",bags:bagsPerHour[h],flights:Math.max(1,Math.round(bagsPerHour[h]/140)),delay:""});
+    return out;
+  }
+  if(rst.group==="belt"){
+    return belts.map(b=>{
+      const fs=flights.filter(f=>f.belt===b.id);
+      return{label:"Belt "+b.id,bags:fs.reduce((s,f)=>s+f.bags,0),flights:fs.length,
+        delay:fs.length?(fs.reduce((s,f)=>s+f.delay,0)/fs.length).toFixed(1):"0",
+        status:b.ok?"online":"OFFLINE",util_min:utilMins[b.id]||0};
+    });
+  }
+  const map={};
+  for(const f of flights){
+    const m=map[f.al]||(map[f.al]={label:f.al,bags:0,flights:0,dsum:0,intl:0,screened:0});
+    m.bags+=f.bags;m.flights++;m.dsum+=f.delay;if(f.intl)m.intl++;m.screened+=(f.scrSent||0);
+  }
+  return Object.values(map).map(m=>({label:m.label,bags:m.bags,flights:m.flights,
+    delay:(m.dsum/m.flights).toFixed(1),intl:m.intl,screened:m.screened})).sort((a,b)=>b.bags-a.bags);
+}
+function renderRS(){
+  if(!g("rsTable"))return;
+  const d=rsData();
+  const met=rst.group==="month"?"bags":rst.metric;
+  const val=r=>+((r[met]===""?0:r[met])||0);
+  const mx=Math.max(1,...d.map(val));
+  g("rsChart").innerHTML=d.slice(0,14).map(r=>'<div class="brow"><span class="bl">'+esc(r.label)+'</span>'
+    +'<span class="bt"><i style="width:'+Math.round(100*val(r)/mx)+'%'+(met==="delay"?";background:linear-gradient(90deg,var(--warn),#F09A56)":"")+'"></i></span>'
+    +'<span class="bv">'+(met==="bags"?nf.format(val(r)):val(r))+'</span></div>').join("");
+  const cols=Object.keys(d[0]||{});
+  g("rsTable").innerHTML='<thead><tr>'+cols.map(cn=>'<th>'+esc(cn.replace(/_/g," "))+'</th>').join("")+'</tr></thead><tbody>'
+    +d.map(r=>'<tr>'+cols.map(cn=>'<td'+(cn==="label"?'><b>'+esc(r[cn])+'</b>':' class="mono">'+esc(r[cn]))+'</td>').join("")+'</tr>').join("")+'</tbody>';
+  const tot=d.reduce((s,r)=>s+(+r.bags||0),0);
+  const peak=d.reduce((p,r)=>val(r)>val(p)?r:p,d[0]||{label:"—"});
+  const m=supMetrics();
+  g("rsStrip").innerHTML='<div class="pill"><b>'+nf.format(tot)+'</b>total bags</div>'
+    +'<div class="pill"><b>'+d.length+'</b>'+esc(rst.group)+' rows</div>'
+    +'<div class="pill"><b>'+esc(peak.label||"—")+'</b>peak by '+esc(met)+'</div>'
+    +'<div class="pill"><b>'+effScore(m)+' / 100</b>efficiency score</div>'
+    +'<div class="pill"><b>'+m.uptime.toFixed(1)+'%</b>belt uptime</div>';
+  g("rsHint").textContent="grouped by "+rst.group+" · "+(dataMode==="LIVE"?"live "+cfg.airport+" data":"simulated data");
+}
+g("rsGroup").onchange=e=>{rst.group=e.target.value;g("rsMetric").disabled=rst.group==="month";renderRS();};
+g("rsMetric").onchange=e=>{rst.metric=e.target.value;renderRS();};
+g("rsCsv").onclick=()=>{const d=rsData();dlCSV("cphi-report-"+rst.group+"-"+cfg.airport+".csv",[Object.keys(d[0]||{}),...d.map(o=>Object.values(o))]);};
+g("rsJson").onclick=()=>dlBlob("cphi-report-"+rst.group+"-"+cfg.airport+".json",JSON.stringify(rsData(),null,2),"application/json");
+g("rsPrint").onclick=()=>{
+  const m=supMetrics(),score=effScore(m),d=rsData(),mrows=monthlyRows();
+  let b=repHead("Performance report");
+  b+='<h2>Efficiency</h2><div class="kgrid">'
+    +'<div class="k"><b>'+score+' / 100</b><span>overall score</span></div>'
+    +'<div class="k"><b>'+m.clear.toFixed(1)+' min</b><span>avg clearance</span></div>'
+    +'<div class="k"><b>'+m.unclaimedPct.toFixed(2)+'%</b><span>missing / unclaimed</span></div>'
+    +'<div class="k"><b>'+m.overlap.toFixed(1)+'%</b><span>overlap</span></div>'
+    +'<div class="k"><b>'+m.cross.toFixed(1)+'%</b><span>crossover</span></div>'
+    +'<div class="k"><b>'+m.uptime.toFixed(1)+'%</b><span>uptime</span></div></div>';
+  b+='<h2>Breakdown by '+esc(rst.group)+'</h2><table><tr>'+Object.keys(d[0]||{}).map(k=>'<th>'+esc(k.replace(/_/g," "))+'</th>').join("")+'</tr>'
+    +d.map(o=>'<tr>'+Object.values(o).map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</table>';
+  b+='<h2>Month by month</h2><table><tr><th>Month</th><th>Bags</th><th>Clearance</th><th>Missing %</th><th>Overlap %</th><th>Crossover %</th><th>Uptime %</th><th>Score</th></tr>'
+    +mrows.map(r=>'<tr><td>'+r.m+'</td><td>'+nf.format(r.bags)+'</td><td>'+r.clear.toFixed(1)+'</td><td>'+r.unclaimedPct.toFixed(2)+'</td><td>'+r.overlap.toFixed(1)+'</td><td>'+r.cross.toFixed(1)+'</td><td>'+r.uptime.toFixed(1)+'</td><td>'+r.score+'</td></tr>').join("")+'</table>';
+  printDoc("CPHI performance report",b);
+};
+
+/* keep both fresh */
+const prevSwitch=switchView;
+switchView=function(v){prevSwitch(v);if(curView==="sup")renderX();if(curView==="rep")renderRS();};
+setInterval(()=>{const s=g("view-sup"),r=g("view-rep");
+  if(s&&!s.hidden&&document.activeElement!==g("xQ"))renderX();
+  if(r&&!r.hidden)renderRS();},2500);
+renderRS();renderX();
+
+/* ═══════════ SideKick — the robot tour guide ═══════════ */
+const BOT='<div class="skbot"><span class="b-ant"></span><span class="b-tip"></span><span class="b-head"></span><span class="b-visor"></span>'
+  +'<span class="b-eye l"></span><span class="b-eye r"></span><span class="b-cheek l"></span><span class="b-cheek r"></span>'
+  +'<span class="b-body"></span><span class="b-badge">CPHI</span><span class="b-arm l"></span><span class="b-arm r"></span></div>';
+const launch=document.createElement("button");
+launch.id="skLaunch";launch.type="button";launch.setAttribute("aria-label","Start the SideKick tour");
+launch.innerHTML=BOT+'<span class="sklab">SideKick<span>take the tour</span></span>';
+document.body.appendChild(launch);
+const spot=document.createElement("div");spot.id="skSpot";spot.hidden=true;document.body.appendChild(spot);
+const card=document.createElement("div");card.id="skCard";card.hidden=true;
+card.innerHTML='<div class="skhead">'+BOT+'<div class="nm">SideKick<span>your CPHI co-pilot</span></div><span class="stepno" id="skNo"></span></div>'
+  +'<div id="skTitle"></div><div id="skText"></div><div class="skdots" id="skDots"></div>'
+  +'<div class="skctl"><button class="btn" id="skBack">← Back</button><button class="skip" id="skSkip">skip tour</button>'
+  +'<button class="btn primary next" id="skNext">Next →</button></div>';
+document.body.appendChild(card);
+
+const STEPS=[
+ {t:"Hi, I'm SideKick! 🤖",x:"Your co-pilot for the <b>CPHI Arrival Command</b> console. I'll fly you through every screen in about two minutes — you just press <b>Next</b>, I'll do the navigating. Deal?"},
+ {sel:".viewtabs",t:"Five command centers",x:"This whole operation lives in five tabs: <b>Ops console</b> (baggage), <b>Ground traffic</b> (tugs), <b>Supervisor</b>, <b>Reports</b> and our newest star — <b>ITS smart trolleys</b>. We'll visit every one of them."},
+ {sel:"#liveBadge",t:"Live or simulated",x:"This badge shows the data source. The console can ride <b>real arrivals</b> via AviationStack, or generate its own realistic schedule offline. <span class='ins'>💡 Same console for demo day and production day.</span>"},
+ {sel:".speedctl",t:"Bend time itself ⏩",x:"Pause, 12×, 30× or <b>120×</b>. At full speed an entire afternoon of arrivals plays out in minutes. <span class='ins'>💡 Perfect for showing a full operating day inside a 10-minute pitch.</span>"},
+ {sel:"#themeToggle",t:"Day / night",x:"One tap re-skins the whole console into a dark ops-room look. Supervisors on night shift will thank you. Try it after our tour!"},
+ {view:"ops",sel:"#view-ops .kpis",t:"The pulse of the hall",x:"Live KPIs: bags handled, <b>manual lifts eliminated</b> (95% — the BBHS promise), first-bag delivery versus the <b>24-minute industry average</b>, and passenger crossovers avoided."},
+ {view:"ops",sel:"#hall",card:1,t:"The arrival hall, live",x:"Every belt, cart flush and bag in real time. Belts are assigned <b>farthest-first</b> so passenger paths never cross, max two flights per belt. <span class='ins'>💡 Hover any belt for its full story.</span>"},
+ {view:"ops",sel:"#aiBox",card:1,t:"An AI that reallocates",x:"When a flight slips +42 minutes, the advisor proposes belt swaps <b>before</b> congestion happens. Flip <b>Auto-apply</b> and the hall flies itself."},
+ {view:"ops",sel:".setupcard",t:"Make it your airport",x:"Swap the airport (AMD, DEL, DXB, SIN…), belt count, cycle time and traffic level — the sim rebuilds instantly. <span class='ins'>💡 Tailor the demo to whichever airport you're pitching.</span>"},
+ {view:"grd",sel:"#apron",card:1,t:"Ground traffic 🚜",x:"Electric BBHS tugs hauling baggage carts from aircraft stands to the arrival dock — live dispatch, dock queues, battery levels and a fleet-size advisor. A whole airside operation in one map."},
+ {view:"sup",sel:"#view-sup .kpis",t:"Supervisor command 🛡️",x:"Transit baggage, no-board alerts, unclaimed bags and performance-vs-target. I already signed you in — the demo keys are <b>supervisor / bbhs2026</b> 😉."},
+ {view:"sup",sel:"#supExplorer",t:"Slice every flight",x:"The <b>Flight Operations Explorer</b>: search anything, filter by airline, belt, status and type — then <b>export CSV / JSON</b> or print a full PDF report. <span class='ins'>💡 The morning briefing, one click.</span>"},
+ {view:"rep",sel:"#effDonut",card:1,t:"The efficiency score",x:"One number for the whole operation — clearance, missing bags, overlap, crossover and uptime rolled into a score out of 100, with month-by-month history below."},
+ {view:"rep",sel:"#repStudio",t:"Build your own report",x:"The <b>Report Studio</b>: break the operation down by airline, belt, hour or month, watch the chart redraw, then export or print. <span class='ins'>💡 This is the leave-behind after a stakeholder meeting.</span>"},
+ {view:"its",sel:"#itsWrap",t:"ITS smart trolleys 🛒",x:"CPHI's newest service: tracked trolleys with screens. Watch the little travellers shop — every <b>₹ chip</b> that pops is real-time revenue: ads, orders and retail data."},
+ {view:"its",sel:"#iRevKpi",t:"Money, live 💰",x:"This ticker climbs as carts pass stores — coins literally fly into it. Try the <b>🔥 heatmap</b> (that's the footfall data we sell to retailers), and at <b>120×</b>… it rains rupees."},
+ {t:"You're flight-ready! ✈️",x:"That's the whole console — baggage, airside, supervision, reporting and retail revenue, one screen each. I'll wait in the corner if you ever want the tour again. Now go crank it to <b>120×</b> and enjoy the show."}
+];
+let ski=-1,typT=null,posT=null;
+function skAuth(){authed=true;try{localStorage.setItem("bbhs_auth","1")}catch(e){}const lo=g("loginOv");if(lo)lo.hidden=true;}
+function typeInto(el,html){
+  clearInterval(typT);el.innerHTML="";
+  const span=document.createElement("span");el.appendChild(span);
+  const parts=html.split(/(<[^>]+>)/).filter(Boolean);
+  let pi=0,ci=0,buf="";
+  typT=setInterval(()=>{
+    if(pi>=parts.length){clearInterval(typT);return;}
+    const p=parts[pi];
+    if(p[0]==="<"){buf+=p;pi++;ci=0;}
+    else{const cps=Array.from(p);buf+=cps.slice(ci,ci+2).join("");ci+=2;if(ci>=cps.length){pi++;ci=0;}}
+    span.innerHTML=buf;
+  },13);
+}
+function skPos(){
+  const s=STEPS[ski];if(!s)return;
+  const mob=innerWidth<640;
+  const el=s.sel?document.querySelector(s.sel):null;
+  let tgt=el?(s.card?(el.closest(".card")||el):el):null;
+  /* target hidden on this screen size (e.g. canvases hidden on phones)? fall back to its card, then to none */
+  if(tgt){let r=tgt.getBoundingClientRect();
+    if(r.width<8||r.height<8){tgt=el.closest(".card");if(tgt){r=tgt.getBoundingClientRect();if(r.width<8||r.height<8)tgt=null;}}}
+  const ch=card.offsetHeight||240,cw=card.offsetWidth||360;
+  if(tgt){
+    const r=tgt.getBoundingClientRect();
+    spot.hidden=false;
+    spot.style.left=(r.left-7)+"px";spot.style.top=(r.top-7)+"px";
+    spot.style.width=(r.width+14)+"px";spot.style.height=(r.height+14)+"px";
+    if(mob){ /* bottom sheet on phones — never covers the spotlight area above */
+      card.style.left="8px";card.style.top=Math.max(8,innerHeight-ch-8)+"px";
+    }else{
+      let top=r.bottom+16;
+      if(top+ch>innerHeight-12)top=r.top-ch-16;
+      if(top<12)top=Math.max(12,Math.min(innerHeight-ch-12,r.top));
+      let left=Math.max(12,Math.min(innerWidth-cw-12,r.left+r.width/2-cw/2));
+      card.style.left=left+"px";card.style.top=top+"px";
+    }
+  }else{
+    spot.hidden=false;
+    spot.style.left=(innerWidth/2)+"px";spot.style.top=(innerHeight/2)+"px";spot.style.width="0px";spot.style.height="0px";
+    if(mob){card.style.left="8px";card.style.top=Math.max(8,innerHeight-ch-8)+"px";}
+    else{
+      card.style.left=(innerWidth/2-cw/2)+"px";
+      card.style.top=(innerHeight/2-ch/2-30)+"px";
+    }
+  }
+}
+function skGo(i){
+  if(i<0)i=0;
+  if(i>=STEPS.length){skEnd();return;}
+  ski=i;const s=STEPS[i];
+  if(s.view){if(s.view==="sup"||s.view==="rep")skAuth();switchView(s.view);}
+  card.hidden=false;launch.style.display="none";
+  g("skNo").textContent=(i+1)+" / "+STEPS.length;
+  g("skTitle").textContent=s.t;
+  g("skDots").innerHTML=STEPS.map((_,k)=>'<i class="'+(k<=i?"on":"")+'"></i>').join("");
+  g("skBack").style.visibility=i===0?"hidden":"visible";
+  g("skNext").textContent=i===STEPS.length-1?"Finish 🎉":"Next →";
+  typeInto(g("skText"),s.x);
+  const el=s.sel?document.querySelector(s.sel):null;
+  if(el)(s.card?(el.closest(".card")||el):el).scrollIntoView({block:"center",behavior:"smooth"});
+  else scrollTo({top:0,behavior:"smooth"});
+  clearInterval(posT);posT=setInterval(skPos,200);
+  setTimeout(skPos,60);
+}
+function skEnd(){
+  ski=-1;clearInterval(posT);clearInterval(typT);
+  card.hidden=true;spot.hidden=true;launch.style.display="flex";
+  try{localStorage.setItem("cphi_tour_done","1")}catch(e){}
+  toast("🤖 <b>SideKick standing by.</b> Click me bottom-left any time for another tour!","good");
+}
+g("skNext").onclick=()=>skGo(ski+1);
+g("skBack").onclick=()=>skGo(ski-1);
+g("skSkip").onclick=skEnd;
+launch.onclick=()=>skGo(0);
+addEventListener("keydown",e=>{if(ski<0)return;
+  if(e.key==="ArrowRight"||e.key==="Enter")skGo(ski+1);
+  else if(e.key==="ArrowLeft")skGo(ski-1);
+  else if(e.key==="Escape")skEnd();});
+let auto=true;try{auto=localStorage.getItem("cphi_tour_done")!=="1"}catch(e){}
+if(auto)setTimeout(()=>{if(ski<0)skGo(0);},1600);
 })();
 </script>
 
