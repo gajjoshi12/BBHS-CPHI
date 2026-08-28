@@ -754,7 +754,8 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
     <button class="vtab" data-view="grd" role="tab">🚜 Ground traffic</button>
     <button class="vtab" data-view="sup" role="tab">🛡️ Supervisor</button>
     <button class="vtab" data-view="rep" role="tab">📈 Reports</button>
-    <button class="vtab" data-view="its" role="tab">🛒 ITS Trolleys</button>
+    <button class="vtab" data-view="its" role="tab" hidden>🛒 ITS Trolleys</button><!-- ITS hidden for now — remove `hidden` to show -->
+
   </nav>
 
   <div id="view-ops" class="viewpane">
@@ -774,7 +775,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
       </div>
     </div>
   <section class="kpis" aria-label="Key metrics">
-    <div class="kpi hero"><div class="lab"><i></i>Bags handled today</div><div class="val" id="kBags">—</div><div class="sub">via BBHS carts &amp; boosters</div></div>
+    <div class="kpi hero"><div class="lab"><i></i>Bags handled today</div><div class="val" id="kBags">—</div><div class="sub">via CPHI carts &amp; boosters</div></div>
     <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Manual lifts eliminated</div><div class="val" id="kLifts">—</div><div class="sub"><b>95%</b> of tarmac lifting removed</div></div>
     <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Avg first-bag delivery</div><div class="val" id="kFirst">—<span class="unit"> min</span></div><div class="sub">industry average ≈ 24 min</div></div>
     <div class="kpi"><div class="lab"><i></i>Belts active</div><div class="val" id="kBelts">—<span class="unit"> / <span id="kBeltsTot">8</span></span></div><div class="sub" id="kBeltsSub">&nbsp;</div></div>
@@ -905,7 +906,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
     <section class="card" aria-label="About this demo">
       <div class="card-h"><h2>System</h2></div>
       <div class="card-b sysnote">
-        Capacity Boosters pre-sort and orient outbound bags into gravity-fed <b>BBHS Carts</b>; on arrival, a full cart flushes onto the belt in under 10 seconds at the Arrival Station. Allocation follows <b>far-belt-first</b> sequencing so passenger flows never cross, with a maximum of two flights per belt separated by a clearance gap. In production this console connects directly to the airport AODB / FIDS feed.
+        Capacity Boosters pre-sort and orient outbound bags into gravity-fed <b>CPHI Carts</b>; on arrival, a full cart flushes onto the belt in under 10 seconds at the Arrival Station. Allocation follows <b>far-belt-first</b> sequencing so passenger flows never cross, with a maximum of two flights per belt separated by a clearance gap. In production this console connects directly to the airport AODB / FIDS feed.
       </div>
     </section>
   </div>
@@ -915,7 +916,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
   <!-- ================= GROUND TRAFFIC VIEW ================= -->
   <div id="view-grd" class="viewpane" hidden>
     <div class="pane-h band"><h2>🚜 Ground traffic</h2>
-      <span class="whoami">BBHS tug fleet · aircraft stands → arrival station dock</span></div>
+      <span class="whoami">CPHI tug fleet · aircraft stands → arrival station dock</span></div>
 
     <section class="kpis" aria-label="Ground metrics">
       <div class="kpi hero"><div class="lab"><i></i>Tugs active</div><div class="val" id="gTugs">—<span class="unit"> / 8</span></div><div class="sub" id="gTugsSub">&nbsp;</div></div>
@@ -974,15 +975,15 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
   <!-- ================= SUPERVISOR VIEW ================= -->
   <div id="view-sup" class="viewpane" hidden>
     <div class="pane-h band"><h2>🛡️ Supervisor dashboard</h2>
-      <span class="whoami">signed in as <b id="supUser">supervisor</b> · <a id="logout1">sign out</a></span></div>
+      <span class="whoami">supervisor view · core baggage KPIs<b id="supUser" hidden></b><a id="logout1" hidden></a></span></div>
 
     <section class="kpis" aria-label="Supervisor metrics">
       <div class="kpi hero"><div class="lab"><i></i>Avg belt clearance</div><div class="val" id="sClear">—<span class="unit"> min</span></div><div class="sub" id="sClearSub">&nbsp;</div></div>
       <div class="kpi"><div class="lab"><i style="background:var(--warn)"></i>Unclaimed baggage</div><div class="val" id="sUncl">—</div><div class="sub" id="sUnclSub">on belts now · staff notified</div></div>
       <div class="kpi"><div class="lab"><i style="background:var(--info)"></i>Transit baggage</div><div class="val" id="sTransit">—</div><div class="sub">today · click list for pax details</div></div>
-      <div class="kpi" id="sAlertKpi"><div class="lab"><i style="background:var(--crit)"></i>Transit alerts</div><div class="val" id="sAlerts">—</div><div class="sub">no-board · offload required</div></div>
-      <div class="kpi"><div class="lab"><i style="background:var(--amber)"></i>Overlap</div><div class="val" id="sOverlap">—<span class="unit"> %</span></div><div class="sub">two airlines on one belt · band 7–8%</div></div>
-      <div class="kpi"><div class="lab"><i style="background:var(--scr)"></i>Crossover</div><div class="val" id="sCross">—<span class="unit"> %</span></div><div class="sub">pax paths crossing · band 5–6%</div></div>
+      <div class="kpi" id="sAlertKpi" title="Transit alert: a connecting passenger did not board their onward flight — their bag must be offloaded before departure."><div class="lab"><i style="background:var(--crit)"></i>Transit alerts</div><div class="val" id="sAlerts">—</div><div class="sub">passenger didn't board · bag to offload</div></div>
+      <div class="kpi" id="kpiOverlap" title="Overlap: bags from two airlines forced onto the same belt due to extreme congestion. Acceptable band 7–8%."><div class="lab"><i style="background:var(--amber)"></i>Overlap</div><div class="val" id="sOverlap">—<span class="unit"> %</span></div><div class="sub">two airlines forced on one belt · band 7–8%</div></div>
+      <div class="kpi" id="kpiCross" title="Crossover: later-arriving passengers forced to cross the paths of earlier passengers, increasing clustered human traffic. Acceptable band 5–6%."><div class="lab"><i style="background:var(--scr)"></i>Crossover</div><div class="val" id="sCross">—<span class="unit"> %</span></div><div class="sub">later pax cross earlier pax · band 5–6%</div></div>
     </section>
 
     <div class="supgrid">
@@ -991,7 +992,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
         <div class="scroll340"><table class="sup" id="transitTable"><tbody></tbody></table></div>
       </section>
       <section class="card" aria-label="Transit alerts">
-        <div class="card-h"><h2>Transit alerts</h2><span class="hint">passenger no-board</span></div>
+        <div class="card-h"><h2>Transit alerts</h2><span class="hint">passenger didn't board — baggage to be offloaded</span></div>
         <div class="scroll340" id="alertList"></div>
       </section>
       <section class="card" aria-label="Unclaimed baggage">
@@ -1044,7 +1045,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
   <!-- ================= REPORTS VIEW ================= -->
   <div id="view-rep" class="viewpane" hidden>
     <div class="pane-h band"><h2>📈 Analysis &amp; reports</h2>
-      <span class="whoami">signed in as <b>supervisor</b> · <a id="logout2">sign out</a></span></div>
+      <span class="whoami">analysis dashboard · simulated + live data<a id="logout2" hidden></a></span></div>
     <div class="repgrid">
       <section class="card" aria-label="Overall efficiency">
         <div class="card-h"><h2>Overall efficiency</h2><span class="hint" id="effSrc">live + simulated data</span></div>
@@ -1169,7 +1170,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
       <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Orders via trolley</div><div class="val" id="iOrd">0</div><div class="sub">pre-ordered · picked up en route</div></div>
       <div class="kpi"><div class="lab"><i style="background:var(--amber)"></i>Engagement</div><div class="val" id="iEng">—<span class="unit"> %</span></div><div class="sub">screen taps ÷ impressions</div></div>
       <div class="kpi"><div class="lab"><i style="background:var(--scr)"></i>Trolleys active</div><div class="val" id="iTrol">0</div><div class="sub" id="iTrolSub">tracked indoors · UWB + BLE</div></div>
-      <div class="kpi"><div class="lab"><i style="background:#0D9FAE"></i>Bag-sync sessions</div><div class="val" id="iSync">0</div><div class="sub">BBHS belt ETA shown on cart</div></div>
+      <div class="kpi"><div class="lab"><i style="background:#0D9FAE"></i>Bag-sync sessions</div><div class="val" id="iSync">0</div><div class="sub">CPHI belt ETA shown on cart</div></div>
     </section>
 
     <div class="maingrid">
@@ -1207,7 +1208,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
               <div class="ph-user" id="phUser">Waiting for boarding-pass scan…</div>
               <div class="ph-nav"><span class="ph-arrow" id="phArrow">➜</span><div><b id="phNav1">Scan to begin</b><span id="phNav2">tap your boarding pass on the handle</span></div></div>
               <div class="ph-ad" id="phAd"><span class="ph-adtag">AD</span><b id="phAdName">IntelligentTrack</b><span id="phAdLine">Your journey, upgraded.</span><button id="phAdBtn" type="button">Tap for offer</button></div>
-              <div class="ph-bag">🧳 <span id="phBagTxt">BBHS bag-sync ready</span></div>
+              <div class="ph-bag">🧳 <span id="phBagTxt">CPHI bag-sync ready</span></div>
             </div>
           </div>
         </section>
@@ -1247,7 +1248,7 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
     <input type="password" id="loginPass" placeholder="password" autocomplete="current-password">
     <div class="loginerr" id="loginErr"></div>
     <button class="btn primary" type="submit">Sign in</button>
-    <div class="loginhint">demo credentials — <b>supervisor</b> / <b>bbhs2026</b></div>
+    <div class="loginhint">demo credentials — <b>supervisor</b> / <b>cphi2026</b></div>
   </form>
 </div>
 
@@ -1559,7 +1560,7 @@ function stepFlight(f){
   const t=simTime;
   if(f.state==="SCHED"&&t>=eta(f)-25)allocate(f);
   if(f.state==="ALLOC"&&t>=eta(f)){f.state="LANDED";
-    ev("sys","<b>"+f.code+"</b> landed "+(f.delay?("("+(f.delay>0?"+":"−")+Math.abs(f.delay)+" min) "):"")+"— BBHS carts loading at stand");}
+    ev("sys","<b>"+f.code+"</b> landed "+(f.delay?("("+(f.delay>0?"+":"−")+Math.abs(f.delay)+" min) "):"")+"— CPHI carts loading at stand");}
   if(f.state==="LANDED"&&t>=flushStartOf(f)&&groundReady(f)){f.state="FLUSH";f.flushT0=t;
     ev("flush","<b>"+f.code+"</b> cart train docked at Belt "+f.belt+" — flush commencing");
     if(f.intl){f.flagged=Math.round(f.bags*settings.scrRate);
@@ -1814,7 +1815,7 @@ function buildBg(){
   }
   b.restore();
   b.font="700 8px 'B612 Mono',monospace";b.fillStyle=P.lbl;b.textAlign="right";b.textBaseline="middle";
-  b.fillText("BBHS ARRIVAL STATION · CART DOCK",W-36,29);b.textAlign="left";
+  b.fillText("CPHI ARRIVAL STATION · CART DOCK",W-36,29);b.textAlign="left";
   /* screening zone tint + divider */
   b.fillStyle=P.scrTint;rrOn(b,SCR.tint,58,W-SCR.tint-12,470,10);b.fill();
   b.setLineDash([5,6]);b.strokeStyle=P.divider;b.lineWidth=1;
@@ -1915,7 +1916,7 @@ function draw(dtReal){
     const f=b.flights[0]||null,f2=b.flights[1]||null;
     const down=!b.ok;
 
-    /* BBHS cart at dock */
+    /* CPHI cart at dock */
     const docked=st==="FLUSH"||st==="LANDED";
     ctx.fillStyle=CVT.sh2;rr(cx-18,33,36,4,2);ctx.fill();
     if(docked){
@@ -1925,7 +1926,7 @@ function draw(dtReal){
       const cg=ctx.createLinearGradient(0,-12,0,12);cg.addColorStop(0,"#5B96F7");cg.addColorStop(1,"#1D50B8");
       ctx.fillStyle=cg;rr(-21,-12,42,22,5);ctx.fill();ctx.shadowBlur=0;
       ctx.fillStyle="rgba(255,255,255,.95)";ctx.font="700 6.5px 'B612 Mono',monospace";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText("BBHS CART",0,-4.5);
+      ctx.fillText("CPHI CART",0,-4.5);
       ctx.fillStyle="#14295E";rr(-16,2,32,5,2);ctx.fill();
       ctx.fillStyle="#33415A";
       ctx.beginPath();ctx.arc(-13,12,3.4,0,7);ctx.fill();
@@ -2477,11 +2478,11 @@ function synthSchedule(gap){
 /* ================================================================
    supervisor auth + view switching
    ================================================================ */
-const AUTH_USER="supervisor",AUTH_PASS="bbhs2026";
+const AUTH_USER="supervisor",AUTH_PASS="cphi2026";
 let authed=false;try{authed=localStorage.getItem("bbhs_auth")==="1"}catch(e){}
 let curView="ops",pendingView=null;
 function switchView(v){
-  if((v==="sup"||v==="rep")&&!authed){pendingView=v;$("loginErr").textContent="";$("loginOv").hidden=false;$("loginUser").focus();return;}
+  /* supervisor login removed — all views open access */
   curView=v;
   $("view-ops").hidden=v!=="ops";
   $("view-grd").hidden=v!=="grd";
@@ -2500,7 +2501,7 @@ $("loginForm").onsubmit=e=>{
     $("loginOv").hidden=true;$("loginPass").value="";
     toast("🛡️ <b>Supervisor signed in.</b> Management views unlocked.","good");
     switchView(pendingView||"sup");
-  }else $("loginErr").textContent="Invalid credentials — try supervisor / bbhs2026";
+  }else $("loginErr").textContent="Invalid credentials — try supervisor / cphi2026";
 };
 $("loginOv").addEventListener("click",e=>{if(e.target===$("loginOv"))$("loginOv").hidden=true;});
 function doLogout(){authed=false;try{localStorage.removeItem("bbhs_auth")}catch(e){}switchView("ops");toast("Signed out of supervisor view.","");}
@@ -2726,7 +2727,7 @@ function renderReports(){
 
 /* ================================================================
    ground traffic — full airfield: runway, taxiway, gates, GSE,
-   weather, emergencies, flight strips, radar, BBHS tug fleet
+   weather, emergencies, flight strips, radar, CPHI tug fleet
    ================================================================ */
 const STANDS=clamp(NB,6,10);
 const DOCKS=clamp(Math.round(NB/2),3,6);
@@ -3371,7 +3372,7 @@ function buildApronBg(){
   b.beginPath();b.moveTo(QX,QAPP.y+6);b.lineTo(QX,QAPP.y-118);b.stroke();b.setLineDash([]);
   b.font="700 7.5px 'B612 Mono',monospace";b.fillStyle=P.sub;b.textAlign="center";
   b.fillText("QUEUE",QX,QAPP.y+18);
-  /* ---- BBHS arrival station + bays ---- */
+  /* ---- CPHI arrival station + bays ---- */
   b.fillStyle=P.pave2;rrOn(b,20,DOCKY-26,AW-40,AH-DOCKY+6,9);b.fill();
   for(let k=0;k<DOCKS;k++){
     const dx=dockX(k);
@@ -3383,7 +3384,7 @@ function buildApronBg(){
     b.beginPath();b.moveTo(dx,QAPP.y);b.lineTo(dx,DOCKY-20);b.stroke();b.setLineDash([]);
   }
   b.font="700 9px 'B612 Mono',monospace";b.fillStyle=P.ink;b.textAlign="left";
-  b.fillText("BBHS ARRIVAL STATION — CART DOCK",30,DOCKY-36);
+  b.fillText("CPHI ARRIVAL STATION — CART DOCK",30,DOCKY-36);
   /* tug depot + GSE depot + fuel farm */
   b.fillStyle=P.pave2;rrOn(b,28,SRVY+24,166,124,9);b.fill();
   b.font="700 8px 'B612 Mono',monospace";b.fillStyle=P.sub;
@@ -4141,12 +4142,12 @@ function heroSpawn(tr){
   if(tr.type==="dep"){
     narr("<b>"+tr.name+"</b> ("+tr.flight+") scanned boarding pass — cart personalized in "+tr.lang);
     g("phNav1").textContent="Check-in · Zone C";g("phNav2").textContent="follow the line on screen · 2 min";
-    g("phBagTxt").textContent="Scan bag tag to enable BBHS tracking";
+    g("phBagTxt").textContent="Scan bag tag to enable CPHI tracking";
     itsEv("alloc","<b>"+tr.name+"</b> paired cart via boarding pass · UI set to "+tr.lang);
   }else{
     tr.bagEta=Math.ceil(rand(4,7));
     narr("<b>"+tr.name+"</b> landed ("+tr.flight+") — cart auto-assigned at gate "+tr.gate);
-    g("phNav1").textContent="Baggage claim · Belt 4";g("phNav2").textContent="4 min walk · BBHS belt assigned";
+    g("phNav1").textContent="Baggage claim · Belt 4";g("phNav2").textContent="4 min walk · CPHI belt assigned";
     g("phBagTxt").textContent="Your bag: Belt 4 · ETA ~"+tr.bagEta+" min";
     itsEv("scr","Bag-sync: <b>"+tr.name+"</b> shown Belt 4 ETA on cart screen");
   }
@@ -4154,8 +4155,8 @@ function heroSpawn(tr){
 function heroAct(tr,wp){
   if(wp.act==="checkin"){
     const tag=tr.flight.replace("-","")+"-"+Math.floor(rand(10000,99999));
-    narr("<b>"+tr.name+"</b> at bag drop — bag "+tag+" checked in, BBHS tracking <b>ON</b>");
-    g("phBagTxt").textContent="Bag "+tag+" checked in · BBHS tracked";
+    narr("<b>"+tr.name+"</b> at bag drop — bag "+tag+" checked in, CPHI tracking <b>ON</b>");
+    g("phBagTxt").textContent="Bag "+tag+" checked in · CPHI tracked";
     g("phNav1").textContent="Security ahead";g("phNav2").textContent="lane 3 fastest · ~4 min";
   }else if(wp.act==="sec"){
     narr("<b>"+tr.name+"</b> in security lane 3 — cart waits at the exit rack");
@@ -4171,16 +4172,16 @@ function heroAct(tr,wp){
     narr("<b>"+tr.name+"</b> boarding "+tr.flight+" at "+tr.gate+" — journey complete, cart returns to fleet mode");
     g("phNav1").textContent="Boarding · "+tr.gate;g("phNav2").textContent="have a great flight ✈";
   }else if(wp.act==="belt"){
-    narr("🧳 <b>bag meets passenger</b> — "+tr.name+"'s BBHS cart flushed Belt 4 as the ITS trolley arrived. Only CPHI links both.");
+    narr("🧳 <b>bag meets passenger</b> — "+tr.name+"'s CPHI cart flushed Belt 4 as the ITS trolley arrived. Only CPHI links both.");
     g("phBagTxt").textContent="Bag on Belt 4 — NOW · claim & go";
-    g("phNav1").textContent="Belt 4 · bag arriving";g("phNav2").textContent="BBHS × ITS convergence";
+    g("phNav1").textContent="Belt 4 · bag arriving";g("phNav2").textContent="CPHI × ITS convergence";
   }
 }
 function heroDone(tr){
   if(heroRef===tr){heroRef=null;
     g("phUser").textContent="Waiting for next passenger…";
     g("phNav1").textContent="Fleet mode";g("phNav2").textContent="showing airport services";
-    g("phBagTxt").textContent="BBHS bag-sync ready";}
+    g("phBagTxt").textContent="CPHI bag-sync ready";}
 }
 
 /* ---- dwell actions (money) ---- */
@@ -4194,7 +4195,7 @@ function dwellStart(tr,wp){
       itsEv("ok","<b>Order via trolley</b> at "+st.n+" — pickup at gate · <b>+"+inr(a)+"</b>");},900);}
   }else if(wp.act==="belt"){
     syncs++;pulses.push({x:330,y:545,t:0});
-    if(Math.random()<0.4)itsEv("flush","Bag-sync at <b>Belt 4</b> — BBHS ETA mirrored on cart "+(200+Math.floor(rand(0,700))));
+    if(Math.random()<0.4)itsEv("flush","Bag-sync at <b>Belt 4</b> — CPHI ETA mirrored on cart "+(200+Math.floor(rand(0,700))));
   }
   if(tr.hero)heroAct(tr,wp);
 }
@@ -4552,7 +4553,7 @@ function firstOpen(){
   for(let i=0;i<500;i++)stepPeds(0.1);
   itsEv("sys","<b>IntelligentTrack fleet online</b> — 120 carts paired · UWB anchors calibrated");
   itsEv("alloc","Ad inventory loaded — 6 retail zones · location-triggered creatives");
-  itsEv("ok","BBHS link established — belt ETAs will mirror to cart screens");
+  itsEv("ok","CPHI link established — belt ETAs will mirror to cart screens");
   if(typeof toast==="function")toast("🛒 <b>ITS view live.</b> Watch the ₹ counter — every chip on the map is revenue.","good");
 }
 
@@ -4892,19 +4893,30 @@ const STEPS=[
  {sel:"#liveBadge",t:"Live or simulated",x:"This badge shows the data source. The console can ride <b>real arrivals</b> via AviationStack, or generate its own realistic schedule offline. <span class='ins'>💡 Same console for demo day and production day.</span>"},
  {sel:".speedctl",t:"Bend time itself ⏩",x:"Pause, 12×, 30× or <b>120×</b>. At full speed an entire afternoon of arrivals plays out in minutes. <span class='ins'>💡 Perfect for showing a full operating day inside a 10-minute pitch.</span>"},
  {sel:"#themeToggle",t:"Day / night",x:"One tap re-skins the whole console into a dark ops-room look. Supervisors on night shift will thank you. Try it after our tour!"},
- {view:"ops",sel:"#view-ops .kpis",t:"The pulse of the hall",x:"Live KPIs: bags handled, <b>manual lifts eliminated</b> (95% — the BBHS promise), first-bag delivery versus the <b>24-minute industry average</b>, and passenger crossovers avoided."},
+ {view:"ops",sel:"#view-ops .kpis",t:"The pulse of the hall",x:"Live KPIs: bags handled, <b>manual lifts eliminated</b> (95% — the CPHI promise), first-bag delivery versus the <b>24-minute industry average</b>, and passenger crossovers avoided."},
  {view:"ops",sel:"#hall",card:1,t:"The arrival hall, live",x:"Every belt, cart flush and bag in real time. Belts are assigned <b>farthest-first</b> so passenger paths never cross, max two flights per belt. <span class='ins'>💡 Hover any belt for its full story.</span>"},
  {view:"ops",sel:"#aiBox",card:1,t:"An AI that reallocates",x:"When a flight slips +42 minutes, the advisor proposes belt swaps <b>before</b> congestion happens. Flip <b>Auto-apply</b> and the hall flies itself."},
  {view:"ops",sel:".setupcard",t:"Make it your airport",x:"Swap the airport (AMD, DEL, DXB, SIN…), belt count, cycle time and traffic level — the sim rebuilds instantly. <span class='ins'>💡 Tailor the demo to whichever airport you're pitching.</span>"},
- {view:"grd",sel:"#apron",card:1,t:"Ground traffic 🚜",x:"Electric BBHS tugs hauling baggage carts from aircraft stands to the arrival dock — live dispatch, dock queues, battery levels and a fleet-size advisor. A whole airside operation in one map."},
- {view:"sup",sel:"#view-sup .kpis",t:"Supervisor command 🛡️",x:"Transit baggage, no-board alerts, unclaimed bags and performance-vs-target. I already signed you in — the demo keys are <b>supervisor / bbhs2026</b> 😉."},
+ {view:"grd",sel:"#apron",card:1,t:"Ground traffic 🚜",x:"Electric CPHI tugs hauling baggage carts from aircraft stands to the arrival dock — live dispatch, dock queues, battery levels and a fleet-size advisor. A whole airside operation in one map."},
+ {view:"sup",sel:"#view-sup .kpis",t:"Supervisor command 🛡️",x:"The board-level dashboard — six metrics, every one auditable, open in one click. Let me show you each core feature, one by one."},
+ {view:"sup",sel:"#view-sup .kpi.hero",t:"Belt clearance ⏱️",x:"<b>Average time to clear bags from the belts</b> — the single best health signal of an arrival hall. It's judged live against the supervisor's own target and flags the moment it slips."},
+ {view:"sup",sel:"#unclTable",card:1,t:"Unclaimed baggage 🧳",x:"Every bag still circling with no owner: tag, flight, belt and <b>how long it's been waiting</b>. Rows turn red past 35 minutes, and staff are notified to collect them to storage."},
+ {view:"sup",sel:"#transitTable",card:1,act:"transit",t:"Transit baggage 🔎",x:"Bags connecting through this airport. <b>Click any flight group</b> and it unfolds into <b>passenger names, onward flight numbers and destinations</b> — see, I opened one for you already."},
+ {view:"sup",sel:"#alertList",card:1,t:"Transit alerts ⚠️",x:"A connecting passenger <b>didn't board</b> their onward flight — so their bag <b>must be offloaded</b> before departure. The alert names the passenger, origin and belt; one tap confirms the offload."},
+ {view:"sup",sel:"#kpiOverlap",t:"Overlap · band 7–8%",x:"<b>Overlap</b> is when extreme congestion forces bags from <b>two airlines onto the same belt</b>. Some is unavoidable — the system counts every occurrence and holds it inside the <b>7–8% band</b>."},
+ {view:"sup",sel:"#kpiCross",t:"Crossover · band 5–6%",x:"<b>Crossover</b> is when later-arriving passengers are forced to <b>cut across earlier passengers</b>, clustering human traffic. Far-belt-first allocation keeps it inside the <b>5–6% band</b>."},
+ {view:"sup",sel:"#perfTable",card:1,t:"Targets & performance 🎯",x:"Supervisors set their own internal bar — <b>bags-on-belt, clearance minutes, belt uptime %</b> — and every belt is scored against it across <b>Current · Hourly · 12 h · 24 h · Day-of-week · Monthly</b>. Green passes, red says review."},
  {view:"sup",sel:"#supExplorer",t:"Slice every flight",x:"The <b>Flight Operations Explorer</b>: search anything, filter by airline, belt, status and type — then <b>export CSV / JSON</b> or print a full PDF report. <span class='ins'>💡 The morning briefing, one click.</span>"},
- {view:"rep",sel:"#effDonut",card:1,t:"The efficiency score",x:"One number for the whole operation — clearance, missing bags, overlap, crossover and uptime rolled into a score out of 100, with month-by-month history below."},
+ {view:"rep",sel:"#effDonut",card:1,t:"The analysis dashboard 📈",x:"Overall baggage-handling efficiency in one score out of 100 — <b>average clearance, missing-baggage %, overlap, crossover</b> and uptime rolled together. It runs on <b>simulated or real arrival data</b>; the source is labelled on the card."},
+ {view:"rep",sel:"#optBox",t:"Optimum belts 🧮",x:"The system computes the <b>optimum number of belts</b> for acceptable service — peak concurrent demand plus one spare — and says whether you're short or carrying headroom. <span class='ins'>💡 A capex answer, straight from the simulator.</span>"},
  {view:"rep",sel:"#repStudio",t:"Build your own report",x:"The <b>Report Studio</b>: break the operation down by airline, belt, hour or month, watch the chart redraw, then export or print. <span class='ins'>💡 This is the leave-behind after a stakeholder meeting.</span>"},
  {view:"its",sel:"#itsWrap",t:"ITS smart trolleys 🛒",x:"CPHI's newest service: tracked trolleys with screens. Watch the little travellers shop — every <b>₹ chip</b> that pops is real-time revenue: ads, orders and retail data."},
  {view:"its",sel:"#iRevKpi",t:"Money, live 💰",x:"This ticker climbs as carts pass stores — coins literally fly into it. Try the <b>🔥 heatmap</b> (that's the footfall data we sell to retailers), and at <b>120×</b>… it rains rupees."},
  {t:"You're flight-ready! ✈️",x:"That's the whole console — baggage, airside, supervision, reporting and retail revenue, one screen each. I'll wait in the corner if you ever want the tour again. Now go crank it to <b>120×</b> and enjoy the show."}
 ];
+/* ITS temporarily hidden: drop its tour steps while the tab carries `hidden` */
+{const itsTab=document.querySelector('.vtab[data-view="its"]');
+ if(itsTab&&itsTab.hidden)STEPS.splice(0,STEPS.length,...STEPS.filter(s=>s.view!=="its"));}
 let ski=-1,typT=null,posT=null;
 function skAuth(){authed=true;try{localStorage.setItem("bbhs_auth","1")}catch(e){}const lo=g("loginOv");if(lo)lo.hidden=true;}
 function typeInto(el,html){
@@ -4958,6 +4970,7 @@ function skGo(i){
   if(i>=STEPS.length){skEnd();return;}
   ski=i;const s=STEPS[i];
   if(s.view){if(s.view==="sup"||s.view==="rep")skAuth();switchView(s.view);}
+  if(s.act==="transit")try{if(transitAll.length&&!openGroups.size){openGroups.add(transitAll[0].from);renderTransit();}}catch(e){}
   card.hidden=false;launch.style.display="none";
   g("skNo").textContent=(i+1)+" / "+STEPS.length;
   g("skTitle").textContent=s.t;
