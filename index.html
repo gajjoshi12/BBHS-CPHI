@@ -779,8 +779,8 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
     <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Manual lifts eliminated</div><div class="val" id="kLifts">—</div><div class="sub"><b>95%</b> of tarmac lifting removed</div></div>
     <div class="kpi"><div class="lab"><i style="background:var(--good)"></i>Avg first-bag delivery</div><div class="val" id="kFirst">—<span class="unit"> min</span></div><div class="sub">industry average ≈ 24 min</div></div>
     <div class="kpi"><div class="lab"><i></i>Belts active</div><div class="val" id="kBelts">—<span class="unit"> / <span id="kBeltsTot">8</span></span></div><div class="sub" id="kBeltsSub">&nbsp;</div></div>
-    <div class="kpi"><div class="lab"><i style="background:var(--scr)"></i>Screening diverts</div><div class="val" id="kScr">—</div><div class="sub">auto-redirected by tag scan</div></div>
-    <div class="kpi"><div class="lab"><i style="background:var(--amber)"></i>Crossovers avoided</div><div class="val" id="kCross">—</div><div class="sub">far-belt-first sequencing</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--scr)"></i>Screening diverts</div><div class="val" id="kScr">—</div><div class="sub" id="kScrSub">auto-redirected by tag scan</div></div>
+    <div class="kpi"><div class="lab"><i style="background:var(--amber)"></i>Crossovers avoided</div><div class="val" id="kCross">—</div><div class="sub">entry-aware far-first sequencing</div></div>
   </section>
   </section><!-- /heroband -->
 
@@ -895,6 +895,16 @@ html.dark .bayrow .bfill{background:rgba(255,255,255,.08)}
           <div class="s-lab"><span>Screening divert rate (international)</span><b id="scrVal">5%</b></div>
           <input type="range" id="scrSlide" min="0" max="12" step="1" value="5" aria-label="Screening divert rate percent">
           <div class="s-note">Tag-scanned bags flagged for secondary screening are auto-diverted to the screening lane before reaching the claim belt.</div>
+        </div>
+        <div class="setting">
+          <div class="s-lab"><span>🚪 Passenger entry point — where pax enter from immigration</span><b id="entryVal">centre of hall</b></div>
+          <input type="range" id="entrySlide" min="0" max="100" step="1" aria-label="Passenger entry point along the hall">
+          <div class="s-note">Drag to place the arrivals door — or simply <b>click the walkway on the hall map</b>. Belt allocation walks bags <b>away from this door first</b>, so passenger paths never cross; the crossover % reacts live.</div>
+        </div>
+        <div class="setting">
+          <div class="s-lab"><span>🎿 Oversize baggage rate (OOG)</span><b id="oogVal">3%</b></div>
+          <input type="range" id="oogSlide" min="0" max="8" step="1" value="3" aria-label="Oversize baggage rate percent">
+          <div class="s-note">Prams, golf bags, surfboards, instruments — out-of-gauge items never touch the carousels: they're hand-carried by CPHI staff to the dedicated <b>OOG claim rack</b> (bottom-left of the hall map).</div>
         </div>
         <div class="setting beltmaint">
           <div class="s-lab"><span>Belt maintenance — click a belt to take it offline / online</span><b id="maintCount">all online</b></div>
@@ -1335,14 +1345,14 @@ const SIM_START=Math.max(410,Math.min(1380,_istMin));   // clamp into a sane ops
 const T=o=>SIM_START+o;
 
 /* ---------------- settings & state ---------------- */
-const settings={threshold:6,scrRate:0.05,cycle:cfg.cycle};
+const settings={threshold:6,scrRate:0.05,cycle:cfg.cycle,entry:NB/2,oogRate:0.03};
 let simTime=SIM_START-80;          // fast-forward 80 min of history first
 let speed=30;                      // sim-seconds per real second
 let lastRAF=null, ffDone=false;
 
 const stats={bags:2184,lifts:Math.round(2184*1.9),scr:41,cross:37,firstSum:0,firstN:0,held:0,
   allocs:210,overlap:16,crossed:11,               // day-to-date: overlap ≈7.6%, crossover ≈5.2%
-  clearSum:192.5,clearN:7,transitTotal:84,unclTotal:6};
+  clearSum:192.5,clearN:7,transitTotal:84,unclTotal:6,oogTotal:41};
 
 /* ---------------- supervisor data: transit, alerts, unclaimed ---------------- */
 const PAXN=["A. Sharma","R. Patel","S. Iyer","M. Khan","J. Mehta","P. Nair","V. Desai","K. Joshi",
@@ -1407,6 +1417,9 @@ const disruptions=[
 /* ---------------- belts ---------------- */
 const belts=[];for(let i=1;i<=NB;i++)belts.push({id:i,flights:[],vis:[],ok:true});
 let scrCount=6, scrVis=[];
+/* oversize / out-of-gauge claim rack */
+const oogItems=[];
+const OOG_KINDS=["golf bag","pram","surfboard","cello","ski bag","bicycle","wheelchair","cricket kit"];
 const beltOf=id=>belts[id-1];
 
 /* ---------------- feed / toast ---------------- */
@@ -1429,19 +1442,24 @@ function crowdedBelts(){
     f.state==="LANDED"||f.state==="FLUSH"||
     (f.state==="CLAIM"&&f.bags-f.claimed>settings.threshold))).map(b=>b.id);
 }
+/* distance of a belt's centre from the passenger entry door (belt units) */
+const distEntry=id=>Math.abs((id-0.5)-settings.entry);
+/* would pax walking from the door to belt `id` pass a crowded belt? */
+const passesCrowd=(id,crowd)=>crowd.some(k=>
+  ((k-0.5)-settings.entry)*((id-0.5)-settings.entry)>0&&distEntry(k)<distEntry(id));
+const farthest=ids=>ids.reduce((a,b)=>distEntry(b)>distEntry(a)?b:a);
 function allocate(f){
   const crowd=crowdedBelts();
-  const lowestCrowd=crowd.length?Math.min(...crowd):NB+1;
   const free=belts.filter(b=>b.ok&&b.flights.length===0).map(b=>b.id);
   let pick=null,crossed=false,shared=false;
-  const below=free.filter(id=>id<lowestCrowd);
-  if(below.length)pick=Math.max(...below);
-  else if(free.length){pick=Math.max(...free);crossed=true;}
+  const clean=free.filter(id=>!passesCrowd(id,crowd));
+  if(clean.length)pick=farthest(clean);
+  else if(free.length){pick=farthest(free);crossed=true;}
   else{
     const shareable=belts.filter(b=>b.ok&&b.flights.length===1&&b.flights[0].state!=="SCHED"&&
       (b.flights[0].bags-b.flights[0].claimed)<=settings.threshold+10&&
       simTime-flushStartOf(b.flights[0])>=20);
-    if(shareable.length){pick=Math.max(...shareable.map(b=>b.id));shared=true;}
+    if(shareable.length){pick=farthest(shareable.map(b=>b.id));shared=true;}
   }
   if(pick==null){
     if(!f.heldLog){stats.held++;ev("warn","<b>"+f.code+"</b> held at Arrival Station — no belt clear yet");f.heldLog=true;}
@@ -1560,7 +1578,12 @@ function stepFlight(f){
   const t=simTime;
   if(f.state==="SCHED"&&t>=eta(f)-25)allocate(f);
   if(f.state==="ALLOC"&&t>=eta(f)){f.state="LANDED";
-    ev("sys","<b>"+f.code+"</b> landed "+(f.delay?("("+(f.delay>0?"+":"−")+Math.abs(f.delay)+" min) "):"")+"— CPHI carts loading at stand");}
+    ev("sys","<b>"+f.code+"</b> landed "+(f.delay?("("+(f.delay>0?"+":"−")+Math.abs(f.delay)+" min) "):"")+"— CPHI carts loading at stand");
+    /* out-of-gauge items: never touch the carousels — hand-carried to the OOG claim rack */
+    f.oog=Math.round(f.bags*settings.oogRate*(0.6+rng()*0.8));
+    if(f.oog>0){stats.oogTotal+=f.oog;
+      for(let k=0;k<f.oog;k++)oogItems.push({since:t,col:BAGCOLS[Math.floor(rng()*BAGCOLS.length)],kind:OOG_KINDS[Math.floor(rng()*OOG_KINDS.length)]});
+      ev("scr","<b>"+f.oog+" oversize item"+(f.oog>1?"s":"")+"</b> off "+f.code+" ("+oogItems[oogItems.length-1].kind+"…) → hand-carried to <b>OOG claim rack</b>");}}
   if(f.state==="LANDED"&&t>=flushStartOf(f)&&groundReady(f)){f.state="FLUSH";f.flushT0=t;
     ev("flush","<b>"+f.code+"</b> cart train docked at Belt "+f.belt+" — flush commencing");
     if(f.intl){f.flagged=Math.round(f.bags*settings.scrRate);
@@ -1826,11 +1849,9 @@ function buildBg(){
   rrOn(b,14,528,W-28,44,9);b.fillStyle=wk;b.fill();
   b.strokeStyle=P.walkEdge;b.lineWidth=1;rrOn(b,14,528,W-28,44,9);b.stroke();
   b.fillStyle=P.strip;b.fillRect(20,530.5,W-40,1.6);b.fillRect(20,568,W-40,1.6);
-  b.font="700 9px 'B612 Mono',monospace";b.fillStyle=P.entry;
-  b.fillText("ENTRY →",24,537.5);
   b.font="8px 'B612 Mono',monospace";b.fillStyle=P.walkTxt;
-  b.fillText("PASSENGER WALKWAY — FROM IMMIGRATION",96,537.5);
-  b.textAlign="right";b.fillText("EARLIEST ARRIVALS WALK FARTHEST →",W-26,537.5);b.textAlign="left";
+  b.fillText("PASSENGER WALKWAY — FROM IMMIGRATION · CLICK ANYWHERE HERE TO PLACE THE ENTRY DOOR",24,537.5);
+  b.textAlign="right";b.fillText("BAGS LAND FAR FROM THE DOOR → PATHS NEVER CROSS",W-26,537.5);b.textAlign="left";
   /* soft edge vignette */
   const vg=b.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.02);
   vg.addColorStop(0,P.vig.replace(/[\d.]+\)$/,"0)"));vg.addColorStop(1,P.vig);
@@ -2095,11 +2116,47 @@ function draw(dtReal){
   ctx.font="8.5px 'B612 Mono',monospace";ctx.fillStyle=CVT.sub;ctx.fillText("IN QUEUE",SCR.cx,292);
   ctx.font="8px 'B612 Mono',monospace";ctx.fillStyle=C["scr"];ctx.fillText("SECONDARY",SCR.cx,310);
 
-  /* walkway chevrons + walking passengers */
+  /* walkway chevrons flow AWAY from the passenger entry door, both directions */
   const chevOff=RM?0:(frameT*22)%26;
+  const ex=clamp(18+128*settings.entry,30,EDGE-12);
   ctx.strokeStyle="rgba(29,80,184,.4)";ctx.lineWidth=1.6;
-  for(let x=340+chevOff;x<EDGE+6;x+=26){
+  for(let x=ex+38+chevOff;x<EDGE+6;x+=26){
     ctx.beginPath();ctx.moveTo(x,545);ctx.lineTo(x+7,552);ctx.lineTo(x,559);ctx.stroke();
+  }
+  for(let x=ex-38-chevOff;x>26;x-=26){
+    ctx.beginPath();ctx.moveTo(x,545);ctx.lineTo(x-7,552);ctx.lineTo(x,559);ctx.stroke();
+  }
+  /* the entry door itself */
+  {
+    const dg=ctx.createRadialGradient(ex,550,4,ex,550,52);
+    dg.addColorStop(0,"rgba(255,182,39,.34)");dg.addColorStop(1,"rgba(255,182,39,0)");
+    ctx.fillStyle=dg;ctx.beginPath();ctx.arc(ex,550,52,0,7);ctx.fill();
+    const pk=RM?0.4:(frameT*0.9)%1;
+    ctx.strokeStyle="rgba(255,182,39,"+(0.9*(1-pk)).toFixed(3)+")";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(ex,550,14+pk*26,7+pk*12,0,0,7);ctx.stroke();
+    ctx.fillStyle=ISDARK?"#FFC64F":"#B87400";
+    rr(ex-16,529,32,42,7);ctx.strokeStyle=ISDARK?"#FFC64F":"#E0A114";ctx.lineWidth=2.2;ctx.stroke();
+    ctx.font="700 9px 'B612 Mono',monospace";ctx.textAlign="center";
+    ctx.fillText("🚪",ex,548);
+    ctx.fillText("▲ PASSENGER ENTRY",ex,588);
+    ctx.font="7.5px 'B612 Mono',monospace";ctx.fillStyle=CVT.sub;
+    ctx.fillText("click walkway to move",ex,600);
+  }
+  /* oversize (OOG) claim rack — bottom-left, staff hand-carry line */
+  {
+    while(oogItems.length&&simTime-oogItems[0].since>14+((oogItems[0].col.charCodeAt(1)%9)))oogItems.shift();
+    rr(20,494,168,30,8);ctx.fillStyle=CVT.isl;ctx.fill();
+    ctx.strokeStyle=C["warn"];ctx.lineWidth=1.2;rr(20,494,168,30,8);ctx.stroke();
+    ctx.font="700 7.5px 'B612 Mono',monospace";ctx.textAlign="left";ctx.fillStyle=C["warn"];
+    ctx.fillText("OOG · OVERSIZE CLAIM",27,502.5);
+    const show=Math.min(11,oogItems.length);
+    for(let k=0;k<show;k++){
+      ctx.save();ctx.translate(32+k*13,514);ctx.rotate(-0.28);
+      ctx.fillStyle=oogItems[k].col;rr(-3,-7,6,15,2.5);ctx.fill();ctx.restore();
+    }
+    ctx.font="700 9px 'B612 Mono',monospace";ctx.fillStyle=C["ink"];ctx.textAlign="right";
+    ctx.fillText(oogItems.length+(oogItems.length>show?" ⏳":""),182,516);
+    ctx.textAlign="center";
   }
   for(const wkr of walkers){
     const span=W-270;
@@ -2144,6 +2201,18 @@ function hallTip(clientX,clientY){
 cv.addEventListener("mousemove",e=>hallTip(e.clientX,e.clientY));
 cv.addEventListener("click",e=>hallTip(e.clientX,e.clientY));
 cv.addEventListener("mouseleave",()=>tip.style.display="none");
+/* click the walkway to place the passenger entry door */
+cv.addEventListener("click",e=>{
+  const r=cv.getBoundingClientRect();
+  const x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
+  if(y>=524&&y<=576&&x<SCR.div){
+    settings.entry=clamp((x-18)/128,0,NB);
+    $("entrySlide").value=Math.round(settings.entry/NB*100);
+    $("entryVal").textContent=entryLabel();
+    ev("sys","🚪 Passenger entry moved — <b>"+entryLabel()+"</b>");
+    toast("🚪 <b>Entry point set — "+entryLabel()+".</b> Belt allocation now walks bags away from here.","good");
+  }
+});
 document.addEventListener("touchstart",e=>{if(!cv.contains(e.target))tip.style.display="none"},{passive:true});
 
 /* ---------------- DOM: KPIs / board ---------------- */
@@ -2157,6 +2226,7 @@ function renderKpis(){
   $("kBelts").firstChild.textContent=act;
   $("kBeltsSub").textContent=off?off+" offline · maintenance":(act>=NB-1?"near capacity — AI watching":"headroom available");
   $("kScr").textContent=nf.format(stats.scr);
+  $("kScrSub").textContent="tag-scan diverts · "+nf.format(stats.oogTotal)+" oversize → OOG rack";
   $("kCross").textContent=nf.format(stats.cross);
 }
 function stChip(f){
@@ -2421,6 +2491,20 @@ $("scrSlide").oninput=e=>{
   $("scrVal").textContent=e.target.value+"%";
 };
 $("scrSlide").onchange=()=>ev("sys","Screening divert rate set to <b>"+Math.round(settings.scrRate*100)+"%</b>");
+/* passenger entry point + oversize rate */
+function entryLabel(){
+  const e=settings.entry;
+  if(e<=0.25)return"left end · Belt 1 side";
+  if(e>=NB-0.25)return"right end · Belt "+NB+" side";
+  if(Math.abs(e-NB/2)<0.3)return"centre of hall";
+  return"near Belt "+clamp(Math.round(e+0.5),1,NB);
+}
+$("entrySlide").value=Math.round(settings.entry/NB*100);
+$("entryVal").textContent=entryLabel();
+$("entrySlide").oninput=e=>{settings.entry=+e.target.value/100*NB;$("entryVal").textContent=entryLabel();};
+$("entrySlide").onchange=()=>ev("sys","🚪 Passenger entry moved — <b>"+entryLabel()+"</b>. New allocations walk away from this door.");
+$("oogSlide").oninput=e=>{settings.oogRate=+e.target.value/100;$("oogVal").textContent=e.target.value+"%";};
+$("oogSlide").onchange=()=>ev("sys","Oversize (OOG) rate set to <b>"+Math.round(settings.oogRate*100)+"%</b>");
 $("cfgCycle").oninput=e=>{
   settings.cycle=+e.target.value;
   $("cycVal").textContent=settings.cycle+" min";
@@ -4888,16 +4972,17 @@ card.innerHTML='<div class="skhead">'+BOT+'<div class="nm">SideKick<span>your CP
 document.body.appendChild(card);
 
 const STEPS=[
- {t:"Hi, I'm SideKick! 🤖",x:"Your co-pilot for the <b>CPHI Arrival Command</b> console. I'll fly you through every screen in about two minutes — you just press <b>Next</b>, I'll do the navigating. Deal?"},
+ {t:"Hi, I'm SideKick! 🤖",x:"Your co-pilot for the <b>CPHI Arrival Command</b> console. I'll fly you through every screen in about two minutes — including two features I'm especially proud of: 🚪 a <b>settable passenger entry point</b> (place the arrivals door anywhere and belt allocation re-plans around it) and 🎿 <b>oversize-baggage OOG handling</b> (prams and golf bags get their own staffed claim rack). Just press <b>Next</b> — I'll do the navigating."},
  {sel:".viewtabs",t:"Five command centers",x:"This whole operation lives in five tabs: <b>Ops console</b> (baggage), <b>Ground traffic</b> (tugs), <b>Supervisor</b>, <b>Reports</b> and our newest star — <b>ITS smart trolleys</b>. We'll visit every one of them."},
  {sel:"#liveBadge",t:"Live or simulated",x:"This badge shows the data source. The console can ride <b>real arrivals</b> via AviationStack, or generate its own realistic schedule offline. <span class='ins'>💡 Same console for demo day and production day.</span>"},
  {sel:".speedctl",t:"Bend time itself ⏩",x:"Pause, 12×, 30× or <b>120×</b>. At full speed an entire afternoon of arrivals plays out in minutes. <span class='ins'>💡 Perfect for showing a full operating day inside a 10-minute pitch.</span>"},
  {sel:"#themeToggle",t:"Day / night",x:"One tap re-skins the whole console into a dark ops-room look. Supervisors on night shift will thank you. Try it after our tour!"},
  {view:"ops",sel:"#view-ops .kpis",t:"The pulse of the hall",x:"Live KPIs: bags handled, <b>manual lifts eliminated</b> (95% — the CPHI promise), first-bag delivery versus the <b>24-minute industry average</b>, and passenger crossovers avoided."},
- {view:"ops",sel:"#hall",card:1,t:"The arrival hall, live",x:"Every belt, cart flush and bag in real time. Belts are assigned <b>farthest-first</b> so passenger paths never cross, max two flights per belt. <span class='ins'>💡 Hover any belt for its full story.</span>"},
+ {view:"ops",sel:"#hall",card:1,t:"The arrival hall, live",x:"Every belt, cart flush and bag in real time. Belts are assigned <b>farthest from the entry door first</b> so passenger paths never cross, max two flights per belt. <span class='ins'>💡 Hover any belt for its full story.</span>"},
+ {view:"ops",sel:"#hall",card:1,t:"The passenger entry door 🚪",x:"See the <b>glowing amber door</b> on the walkway? Real halls are entered from the middle, not the end — so <b>you place the door</b>: click anywhere on the walkway (or use the slider in Operational settings). Allocation instantly re-plans to land bags <b>away from that door</b>, and the crossover % reacts live."},
+ {view:"ops",sel:"#oogSlide",card:1,t:"Oversize baggage · OOG 🎿",x:"Prams, golf bags, surfboards, cellos — <b>out-of-gauge items never touch the carousels</b>. CPHI staff hand-carry them to the <b>OOG · OVERSIZE CLAIM rack</b> (bottom-left of the hall map — watch the items lean in and get claimed). Set the rate here; every batch is logged in the ops feed and counted in the KPIs."},
  {view:"ops",sel:"#aiBox",card:1,t:"An AI that reallocates",x:"When a flight slips +42 minutes, the advisor proposes belt swaps <b>before</b> congestion happens. Flip <b>Auto-apply</b> and the hall flies itself."},
- {view:"ops",sel:".setupcard",t:"Make it your airport",x:"Swap the airport (AMD, DEL, DXB, SIN…), belt count, cycle time and traffic level — the sim rebuilds instantly. <span class='ins'>💡 Tailor the demo to whichever airport you're pitching.</span>"},
- {view:"grd",sel:"#apron",card:1,t:"Ground traffic 🚜",x:"Electric CPHI tugs hauling baggage carts from aircraft stands to the arrival dock — live dispatch, dock queues, battery levels and a fleet-size advisor. A whole airside operation in one map."},
+ {view:"ops",sel:".setupcard",t:"Make it your airport",x:"Swap the airport (AMD, DEL, DXB, SIN…), belt count, cycle time and traffic level — the sim rebuilds instantly. <span class='ins'>💡 Tailor the demo to whichever airport you're pitching.</span>"}, {view:"grd",sel:"#apron",card:1,t:"Ground traffic 🚜",x:"Electric CPHI tugs hauling baggage carts from aircraft stands to the arrival dock — live dispatch, dock queues, battery levels and a fleet-size advisor. A whole airside operation in one map."},
  {view:"sup",sel:"#view-sup .kpis",t:"Supervisor command 🛡️",x:"The board-level dashboard — six metrics, every one auditable, open in one click. Let me show you each core feature, one by one."},
  {view:"sup",sel:"#view-sup .kpi.hero",t:"Belt clearance ⏱️",x:"<b>Average time to clear bags from the belts</b> — the single best health signal of an arrival hall. It's judged live against the supervisor's own target and flags the moment it slips."},
  {view:"sup",sel:"#unclTable",card:1,t:"Unclaimed baggage 🧳",x:"Every bag still circling with no owner: tag, flight, belt and <b>how long it's been waiting</b>. Rows turn red past 35 minutes, and staff are notified to collect them to storage."},
